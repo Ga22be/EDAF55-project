@@ -104,11 +104,12 @@ public class SimpleJPEGWebServer {
 					}
 					int len = camera.getJPEG(jpeg, 0);
 
-					// Retrieve a timestamp as a sequence of bytes. This
-					// format is convenient for sending over the network,
-					// but to use it, we need to convert it to a long.
+					// Retrieve a timestamp as a sequence of bytes.
 					byte[] timeBuffer = new byte[AxisM3006V.TIME_ARRAY_SIZE];
 					camera.getTime(timeBuffer, 0);
+					
+					// This format is convenient for sending over the network,
+					// but to use it, we need to convert it to a long.
 					long time = ByteBuffer.wrap(timeBuffer).getLong();
 
 					System.out.println("Image captured at t=" + time);
