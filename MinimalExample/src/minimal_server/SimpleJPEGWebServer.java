@@ -13,8 +13,10 @@ import java.io.IOException;
 import java.io.PrintStream;
 import java.net.ServerSocket;
 import java.net.Socket;
+import java.nio.ByteBuffer;
 import java.util.Scanner;
 
+// import se.lth.cs.edaf55.proxycamera.AxisM3006V;
 import se.lth.cs.edaf55.fakecamera.AxisM3006V;
 
 /**
@@ -102,7 +104,17 @@ public class SimpleJPEGWebServer {
 					}
 					int len = camera.getJPEG(jpeg, 0);
 
+					// Retrieve a timestamp as a sequence of bytes. This
+					// format is convenient for sending over the network,
+					// but to use it, we need to convert it to a long.
+					byte[] timeBuffer = new byte[AxisM3006V.TIME_ARRAY_SIZE];
+					camera.getTime(timeBuffer, 0);
+					long time = ByteBuffer.wrap(timeBuffer).getLong();
+
+					System.out.println("Image captured at t=" + time);
+
 					out.write(jpeg, 0, len);
+
 					camera.close();
 				} else {
 					// Got some other request. Respond with an error message.
