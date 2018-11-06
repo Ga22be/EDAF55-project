@@ -31,6 +31,9 @@ public class ImageLoaderThread extends Thread {
 	public void run() {
 		try {
 			Socket sock = new Socket(WEB_SERVER_ADDR, WEB_SERVER_PORT);
+
+			// We can't use a Scanner here, since we need the raw InputStream
+			// to construct an Image below.
 			InputStream is = sock.getInputStream();
 			PrintStream out = new PrintStream(sock.getOutputStream());
 
@@ -38,9 +41,10 @@ public class ImageLoaderThread extends Thread {
 			out.println("GET /image.jpg HTTP/1.0");
 			out.println(); // The request ends with an empty line
 
-			// Read the first line of the response (status line)
+			// Read the first line of the response (status line). Since we can't use
+			// scan.nextLine(), we need to introduce our own getLine() method.
 			String responseLine = getLine(is);
-			System.out.println("HTTP server says '" + responseLine + "'.");
+			System.out.println("Server responded '" + responseLine + "'.");
 
 			// Ignore the following header lines up to the final empty one.
 			String header = getLine(is);
@@ -48,13 +52,12 @@ public class ImageLoaderThread extends Thread {
 				header = getLine(is);
 			}
 
-			// The JavaFX Image class can read image data from an InputStream:
-			// comes in handy here
+			// The JavaFX Image class can read image data from an InputStream.
+			// This feature comes in handy here.
 			Image image = new Image(is);
 			sock.close();
 
-			// Make sure the user interface is updated in JavaFX's
-			// own thread
+			// Make sure the user interface is updated in JavaFX's own thread.
 			Platform.runLater(() -> imageView.setImage(image));
 
 		} catch (IOException e) {
@@ -67,20 +70,18 @@ public class ImageLoaderThread extends Thread {
 	 * CRLF is not included in the returned string.
 	 */
 	private static String getLine(InputStream s) throws IOException {
-		boolean done = false;
 		StringBuilder result = new StringBuilder();
 
-		while (!done) {
-			int ch = s.read(); // Read
+		while (true) {
+			int ch = s.read();
 			if (ch <= 0 || ch == 10) {
 				// Something < 0 means end of data (closed socket)
 				// ASCII 10 (line feed) means end of line
-				done = true;
+
+				return result.toString();
 			} else if (ch >= ' ') {
 				result.append((char) ch);
 			}
 		}
-
-		return result.toString();
 	}
 }

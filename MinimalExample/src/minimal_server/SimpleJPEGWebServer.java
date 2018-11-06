@@ -38,13 +38,13 @@ public class SimpleJPEGWebServer {
 	// ----------------------------------------------------------- MAIN PROGRAM
 
 	public static void main(String[] args) throws IOException {
-		SimpleJPEGWebServer theServer = new SimpleJPEGWebServer();
+		SimpleJPEGWebServer server = new SimpleJPEGWebServer();
 
 		AxisM3006V camera = new AxisM3006V();
 		camera.init();
 		camera.setProxy(CAMERA_HOST, CAMERA_PORT);
 
-		theServer.handleRequests(camera, WEB_SERVER_PORT);
+		server.handleRequests(camera, WEB_SERVER_PORT);
 	}
 
 	// --------------------------------------------------------- PUBLIC METHODS
@@ -60,7 +60,7 @@ public class SimpleJPEGWebServer {
 	 * </UL>
 	 */
 	public void handleRequests(AxisM3006V camera, int port) throws IOException {
-		byte[] jpeg = new byte[AxisM3006V.IMAGE_BUFFER_SIZE];
+
 		ServerSocket serverSocket = new ServerSocket(port);
 		System.out.println("HTTP server listening at port " + port + ", keenly awaiting client requests.");
 
@@ -85,7 +85,7 @@ public class SimpleJPEGWebServer {
 					header = scan.nextLine();
 				}
 
-				System.out.println("HTTP request '" + request + "' received.");
+				System.out.println("HTTP request '" + request + "' received");
 
 				// Interpret the request. Complain about everything but GET.
 				// Ignore the file name.
@@ -98,11 +98,13 @@ public class SimpleJPEGWebServer {
 					out.println("Cache-Control: no-cache");
 					out.println(); // Empty line means 'end of headers'
 
+					// Retrieve image data from the camera
 					if (!camera.connect()) {
 						System.out.println("Failed to connect to camera!");
 						System.exit(1);
 					}
-					int len = camera.getJPEG(jpeg, 0);
+					byte[] imageBuffer = new byte[AxisM3006V.IMAGE_BUFFER_SIZE];
+					int len = camera.getJPEG(imageBuffer, 0);
 
 					// Retrieve a timestamp as a sequence of bytes.
 					byte[] timeBuffer = new byte[AxisM3006V.TIME_ARRAY_SIZE];
@@ -111,10 +113,9 @@ public class SimpleJPEGWebServer {
 					// This format is convenient for sending over the network,
 					// but to use it, we need to convert it to a long.
 					long time = ByteBuffer.wrap(timeBuffer).getLong();
-
 					System.out.println("Image captured at t=" + time);
 
-					out.write(jpeg, 0, len);
+					out.write(imageBuffer, 0, len);
 
 					camera.close();
 				} else {

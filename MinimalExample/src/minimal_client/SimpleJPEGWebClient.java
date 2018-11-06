@@ -21,12 +21,13 @@ public class SimpleJPEGWebClient extends Application {
 	public void start(Stage primaryStage) throws Exception {
 
 		BorderPane root = new BorderPane();
-		Button loadButton = new Button("Load");
+		Button button = new Button("Load");
 		ImageView imageView = new ImageView();
-		loadButton.setOnAction(e -> loadImage(imageView));
+		
+		button.setOnAction(e -> loadImage(imageView));
 
 		root.setCenter(imageView);
-		root.setBottom(loadButton);
+		root.setBottom(button);
 		
 		Scene scene = new Scene(root, Camera.IMAGE_WIDTH, Camera.IMAGE_HEIGHT + 30);
 		primaryStage.setTitle("Image Viewer Example");
