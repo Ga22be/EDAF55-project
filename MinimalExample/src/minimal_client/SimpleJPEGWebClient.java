@@ -2,11 +2,11 @@ package minimal_client;
 
 import javafx.application.Application;
 import javafx.scene.Scene;
-import javafx.scene.layout.BorderPane;
 import javafx.scene.control.Button;
+import javafx.scene.image.ImageView;
+import javafx.scene.layout.BorderPane;
 import javafx.stage.Stage;
 import se.lth.cs.edaf55.Camera;
-import javafx.scene.image.ImageView;
 
 /** A minimal GUI for viewing camera images. */
 public class SimpleJPEGWebClient extends Application {

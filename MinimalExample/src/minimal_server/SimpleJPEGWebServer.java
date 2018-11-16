@@ -16,8 +16,8 @@ import java.net.Socket;
 import java.nio.ByteBuffer;
 import java.util.Scanner;
 
-// import se.lth.cs.edaf55.proxycamera.AxisM3006V;
-import se.lth.cs.edaf55.fakecamera.AxisM3006V;
+import se.lth.cs.edaf55.proxycamera.AxisM3006V;
+// import se.lth.cs.edaf55.fakecamera.AxisM3006V;
 
 /**
  * Itsy bitsy teeny weeny web server. Always returns an image, regardless of the
