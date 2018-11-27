@@ -8,12 +8,17 @@ public class ServerSharedData {
 	private Socket socket;
 	private boolean isActive;
 	private boolean shutdown;
+	
+	private String cameraHost;
+	private int cameraPort;
 
-	public ServerSharedData() {
+	public ServerSharedData(String cameraHost, int cameraPort) {
 		serverSocket = null;
 		socket = null;
 		isActive = false;
 		shutdown = false;
+		this.cameraHost = cameraHost;
+		this.cameraPort = cameraPort;
 	}
 
 	public synchronized ServerSocket getServerSocket() {

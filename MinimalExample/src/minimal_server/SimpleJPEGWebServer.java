@@ -29,8 +29,8 @@ public class SimpleJPEGWebServer {
 	 * An Axis camera that runs proxyserver. This has to match a proxyserver you
 	 * have started on the given camera host.
 	 */
-	private static String CAMERA_HOST = "argus-2.student.lth.se";
-	private static int CAMERA_PORT = 8888;
+	private static String CAMERA_HOST = "argus-7.student.lth.se";
+	private static int CAMERA_PORT = 9999;
 
 	/** Port number for web server. The client will connect on this port. */
 	private static final int WEB_SERVER_PORT = 8080;

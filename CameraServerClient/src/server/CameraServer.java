@@ -5,7 +5,7 @@ public class CameraServer {
 	public static void main(String[] args) {
 		
 		// Connection monitor
-		ServerSharedData sharedData = new ServerSharedData();
+		ServerSharedData sharedData = new ServerSharedData("argus-7.student.lth.se", 9999);
 		
 		// Connection managers
 		ServerConnectionThread connectionThread = new ServerConnectionThread(sharedData, 9090);
