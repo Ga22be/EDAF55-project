@@ -6,17 +6,32 @@ import java.io.OutputStream;
 import java.net.ServerSocket;
 import java.net.Socket;
 import java.net.UnknownHostException;
+import java.nio.ByteBuffer;
 
-import util.Pack;
+import com.sun.corba.se.impl.encoding.CodeSetConversion.BTCConverter;
+
+//import se.lth.cs.edaf55.proxycamera.AxisM3006V;
+import se.lth.cs.edaf55.fakecamera.AxisM3006V;
+
+import util.ProjectPack;
 
 public class ServerWriteDataThread extends Thread {
 
 	private ServerSharedData monitor;
-	private byte[] buffer;
-
-	public ServerWriteDataThread(ServerSharedData mon) {
+	
+	private String CAMERA_HOST;
+	private int CAMERA_PORT;
+	private AxisM3006V camera;
+	
+	public ServerWriteDataThread(ServerSharedData mon, String host, int port) {
 		monitor = mon;
-		buffer = new byte[8192];
+		
+		CAMERA_HOST = host;
+		CAMERA_PORT = port;
+		
+		camera = new AxisM3006V();
+		camera.init();
+		camera.setProxy(CAMERA_HOST, CAMERA_PORT);
 	}
 
 	// Send packages of random size to an active connection.
@@ -31,22 +46,48 @@ public class ServerWriteDataThread extends Thread {
 
 				// Send data packages of different sizes
 				while (true) {
-					int size = Pack.pack(buffer);
-					StringBuilder sb = new StringBuilder("ClientWriteThread, Size: ");
-					sb.append(Integer.toString(size));
-					sb.append(", Buffer: ");
-					sb.append(new String(buffer, "UTF-8"));
-					System.out.println(sb.toString());
-					// Utils.printBuffer("ServerWriteThread", size, buffer);
+					long nextTimeout;
+					if(monitor.isStateMovie())
+						nextTimeout = System.currentTimeMillis() + ServerSharedData.MOVIE_TIMEOUT;
+					else
+						nextTimeout = System.currentTimeMillis() + ServerSharedData.IDLE_TIMEOUT;
+					
+					// Retrieve image data from the camera
+					if (!camera.connect()) {
+						System.out.println("Failed to connect to camera!");
+						System.exit(1);
+					}
+					byte[] imageBuffer = new byte[AxisM3006V.IMAGE_BUFFER_SIZE];
+					int len = camera.getJPEG(imageBuffer, 0);
 
+					// Retrieve a timestamp as a sequence of bytes.
+					byte[] timeBuffer = new byte[AxisM3006V.TIME_ARRAY_SIZE];
+					camera.getTime(timeBuffer, 0);
+					
+					// This format is convenient for sending over the network,
+					// but to use it, we need to convert it to a long.
+					long time = ByteBuffer.wrap(timeBuffer).getLong();
+					
+					// Get camera state
+					byte state = Byte.MIN_VALUE;
+					if(camera.motionDetected())
+						state = Byte.MAX_VALUE;
+					
+					if (!monitor.isStateMovie()) 
+						monitor.setState(state);
+
+					camera.close();
+					
+					byte[] packet = ProjectPack.pack(imageBuffer, len, time, state);
+					
 					// Send package
-					os.write(buffer, 0, size);
+					os.write(packet, 0, packet.length);
 
 					// Flush data
 					os.flush();
 
-					// "Fake" work done before sending next package
-					Thread.sleep(2000);
+					// Wait to send next packet in order to achieve expected frame rate
+					Thread.sleep(nextTimeout-System.currentTimeMillis());
 				}
 			} catch (IOException e) {
 				// Something happened with the connection

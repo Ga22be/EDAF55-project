@@ -17,9 +17,9 @@ public class ProjectPack {
 
 	// Pack data into byte array buffer
 	// Return packet
-	public static byte[] pack(byte[] image, long timestamp, byte state) {
+	public static byte[] pack(byte[] image, int image_len, long timestamp, byte state) {
 		// Randomize size of package
-		int payload_size = image.length;
+		int payload_size = image_len;
 		int total_size = HEADER_SIZE + payload_size;
 
 		byte[] packet = new byte[total_size];
@@ -46,27 +46,33 @@ public class ProjectPack {
 	}
 
 	// Unpacking is done in two stages. First the header ...
-	// Return number of bytes to read
+	// Return packet metadata
 	//TODO
-	public static int unpackHeaderSize(byte[] buffer) {
-		int hi = (buffer[0] & 0xff) << 8;
-		int lo = buffer[1] & 0xff;
-		int size = hi | lo;
-		return size;
+	public static PacketMetadata unpackHeaderSize(byte[] buffer) {
+		byte state = buffer[STATE_OFFSET];
+		long timestamp = ByteUtils.bytesToLong(buffer, TIMESTAMP_OFFSET, TIMESTAMP_SIZE);
+		int payload_length = ByteUtils.bytesToInt(buffer, PAYLOAD_LENGTH_OFFSET, PAYLOAD_LENGTH_SIZE);
+		PacketMetadata metadata = new PacketMetadata(state, timestamp, payload_length);
+		return metadata;
 	}
 
 	// ... and then the payload
+	// Return the payload data
 	// TODO
-	public static void unpackPayloadAndVerifyChecksum(byte[] buffer) {
+	public static byte[] unpackPayloadAndVerifyChecksum(byte[] packet) {
 		// Verify integrity of received data
-		int size = unpackHeaderSize(buffer);
+		int payload_size = unpackHeaderSize(packet).payload_length;
+		int total_size = HEADER_SIZE + payload_size;
 		int checksum = 0;
-		for (int i = 0; i < size; i++)
-			checksum += buffer[i + HEADER_SIZE];
+		for (int i = 0; i < total_size; i++)
+			checksum += packet[i + HEADER_SIZE];
 
-		if (buffer[2] != (byte) (checksum & 0xff))
+		int crc = ByteUtils.bytesToInt(packet, CRC_OFFSET, CRC_SIZE);
+		if (crc != checksum)
 			throw new Error("Payload checksum not verified");
 
-		// Also need to unpack...
+		byte[] payload = new byte[payload_size];
+		System.arraycopy(packet, PAYLOAD_OFFSET, payload, 0, payload_size);
+		return payload;
 	}
 }

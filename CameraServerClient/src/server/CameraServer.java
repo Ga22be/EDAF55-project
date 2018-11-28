@@ -13,6 +13,7 @@ public class CameraServer {
 		
 		// Data reader
 		ServerReadThread readThread = new ServerReadThread(sharedData);
+		ServerWriteDataThread writeThread = new ServerWriteDataThread(sharedData, "argus-7.student.lth.se", 9999);
 		
 		// Starting threads
 		connectionThread.start();

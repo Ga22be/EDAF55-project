@@ -16,8 +16,8 @@ import java.net.Socket;
 import java.nio.ByteBuffer;
 import java.util.Scanner;
 
-import se.lth.cs.edaf55.proxycamera.AxisM3006V;
-// import se.lth.cs.edaf55.fakecamera.AxisM3006V;
+//import se.lth.cs.edaf55.proxycamera.AxisM3006V;
+ import se.lth.cs.edaf55.fakecamera.AxisM3006V;
 
 /**
  * Itsy bitsy teeny weeny web server. Always returns an image, regardless of the
@@ -105,6 +105,7 @@ public class SimpleJPEGWebServer {
 					}
 					byte[] imageBuffer = new byte[AxisM3006V.IMAGE_BUFFER_SIZE];
 					int len = camera.getJPEG(imageBuffer, 0);
+					System.out.println(imageBuffer.length + " vs " + len);
 
 					// Retrieve a timestamp as a sequence of bytes.
 					byte[] timeBuffer = new byte[AxisM3006V.TIME_ARRAY_SIZE];

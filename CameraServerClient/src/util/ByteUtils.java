@@ -11,7 +11,7 @@ public class ByteUtils {
         return long_buffer.array();
     }
 
-    public static long bytesToLong(byte[] bytes) {
+    public static long bytesToLong(byte[] bytes, int start, int length) {
     	long_buffer.put(bytes, 0, bytes.length);
     	long_buffer.flip();//need flip 
         return long_buffer.getLong();
@@ -22,7 +22,7 @@ public class ByteUtils {
         return int_buffer.array();
     }
 
-    public static long bytesToInt(byte[] bytes) {
+    public static int bytesToInt(byte[] bytes, int start, int length) {
     	int_buffer.put(bytes, 0, bytes.length);
     	int_buffer.flip();//need flip 
         return int_buffer.getInt();

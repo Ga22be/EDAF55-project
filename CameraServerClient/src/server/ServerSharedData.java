@@ -8,17 +8,17 @@ public class ServerSharedData {
 	private Socket socket;
 	private boolean isActive;
 	private boolean shutdown;
+	private byte state;
 	
-	private String cameraHost;
-	private int cameraPort;
+	public static final int IDLE_TIMEOUT = 5000;
+	public static final int MOVIE_TIMEOUT = 1000/25;	
 
 	public ServerSharedData(String cameraHost, int cameraPort) {
 		serverSocket = null;
 		socket = null;
 		isActive = false;
 		shutdown = false;
-		this.cameraHost = cameraHost;
-		this.cameraPort = cameraPort;
+		state = Byte.MIN_VALUE;
 	}
 
 	public synchronized ServerSocket getServerSocket() {
@@ -65,5 +65,13 @@ public class ServerSharedData {
 	public synchronized void waitUntilShutdown() throws InterruptedException {
 		while (!shutdown)
 			wait();
+	}
+	
+	public synchronized boolean isStateMovie() {
+		return state == Byte.MAX_VALUE;
+	}
+	
+	public synchronized void setState(byte state) {
+		this.state = state;
 	}
 }
