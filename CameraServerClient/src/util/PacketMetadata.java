@@ -1,9 +1,9 @@
 package util;
 
 public class PacketMetadata {
-	byte state;
-	long timestamp;
-	int payload_length;
+	public byte state;
+	public long timestamp;
+	public int payload_length;
 	
 	public PacketMetadata(byte state, long timestamp, int payload_length) {
 		this.state = state;

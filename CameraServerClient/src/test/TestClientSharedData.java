@@ -1,54 +1,22 @@
 package test;
 
-import java.net.ServerSocket;
-import java.net.Socket;
+import java.util.concurrent.ConcurrentLinkedQueue;
+
+import util.MovieFrame;
 
 public class TestClientSharedData {
-	private ServerSocket serverSocket;
-	private Socket socket;
-	private boolean isActive;
 	private boolean shutdown;
+	
+	// Video variables
+	private byte state;
+	private ConcurrentLinkedQueue<MovieFrame> frames;
 
 	public TestClientSharedData() {
-		serverSocket = null;
-		socket = null;
-		isActive = false;
-		shutdown = false;
+		state = Byte.MIN_VALUE;
+		frames = new ConcurrentLinkedQueue<MovieFrame>();
 	}
-
-	public synchronized ServerSocket getServerSocket() {
-		return serverSocket;
-	}
-
-	public synchronized void setServerSocket(ServerSocket s) {
-		serverSocket = s;
-	}
-
-	public synchronized Socket getSocket() {
-		return socket;
-	}
-
-	public synchronized void setSocket(Socket s) {
-		socket = s;
-	}
-
-	public synchronized void setActive(boolean active) {
-		isActive = active;
-		notifyAll();
-	}
-
-	public synchronized void waitUntilActive() throws InterruptedException {
-		while (!isActive)
-			wait();
-	}
-
-	public synchronized void waitUntilNotActive() throws InterruptedException {
-		while (isActive)
-			wait();
-	}
-
+	
 	public synchronized void shutdown() {
-		isActive = false;
 		shutdown = true;
 		notifyAll();
 	}
@@ -60,5 +28,23 @@ public class TestClientSharedData {
 	public synchronized void waitUntilShutdown() throws InterruptedException {
 		while (!shutdown)
 			wait();
+	}
+
+	//
+	// Methods for handling of frame queue
+	//
+
+	public synchronized void frameArrived(byte[] frame, long timestamp) {
+		frames.offer(new MovieFrame(frame, timestamp));
+		notifyAll();
+	}
+
+	public synchronized MovieFrame getFrame() throws InterruptedException {
+		while (frames.isEmpty() && !shutdown)
+			wait();
+		if (shutdown)
+			return null;
+		return frames.remove();
+
 	}
 }

@@ -18,7 +18,8 @@ public class CameraServer {
 		// Starting threads
 		connectionThread.start();
 		shutdownThread.start();
-		readThread.start();
+//		readThread.start();
+		writeThread.start();
 	}
 
 }

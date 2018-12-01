@@ -8,16 +8,19 @@ import java.net.Socket;
 import java.net.UnknownHostException;
 
 import util.Pack;
+import util.PacketMetadata;
+import util.ProjectPack;
 
 // Receive data from an active connection.
 public class ServerReadThread extends Thread {
 
 	private ServerSharedData monitor;
+	private byte[] header_buffer;
 	private byte[] buffer;
 
 	public ServerReadThread(ServerSharedData mon) {
 		monitor = mon;
-		buffer = new byte[8192];
+		header_buffer = new byte[ProjectPack.HEADER_SIZE];
 	}
 
 	// Send packages of random size to active connections
@@ -26,36 +29,52 @@ public class ServerReadThread extends Thread {
 			try {
 				monitor.waitUntilActive();
 
+				System.out.println("Control reader is active");
 				InputStream is = monitor.getSocket().getInputStream();
 
 				// Receive data packages of different sizes
 				while (true) {
 					// Read header
-					int size = Pack.HEAD_SIZE;
+					System.out.println("Reading new packet...");
+					int size = ProjectPack.HEADER_SIZE;
 					int n = 0;
-					while ((n = is.read(buffer, n, size)) > 0) {
+					while ((n = is.read(header_buffer, n, size)) > 0) {
 						size -= n;
 					}
 					if (size != 0)
 						break;
-
+					
+					// Read header
+					PacketMetadata packetMetadata = ProjectPack.unpackHeader(header_buffer);
+					System.out.println("Header read...");
+					System.out.println("State: " + packetMetadata.state);
+					System.out.println("Timestamp: " + packetMetadata.timestamp);
+					System.out.println("Payload length: " + packetMetadata.payload_length);
+					System.out.println("Packet length: " + (ProjectPack.HEADER_SIZE + packetMetadata.payload_length));
+					
 					// Read payload
-					int payloadSize = size = Pack.unpackHeaderSize(buffer);
+					size = packetMetadata.payload_length;
 					n = 0;
-					while ((n = is.read(buffer, n + Pack.HEAD_SIZE, size)) > 0) {
+					buffer = new byte[ProjectPack.HEADER_SIZE + packetMetadata.payload_length];
+					System.arraycopy(header_buffer, 0, buffer, 0, ProjectPack.HEADER_SIZE);
+					while ((n = is.read(buffer, n + ProjectPack.HEADER_SIZE, size)) > 0) {
 						size -= n;
+						System.out.println("n: " + n + ", Size: " + size);
 					}
 					if (size != 0)
 						break;
+					System.out.println("Payload read...");
 
 					// Unpack payload and verify integrity
 //					Utils.printBuffer("ServerReadThread", payloadSize, buffer);
-					StringBuilder sb = new StringBuilder("ServerReadThread, Size: ");
-					sb.append(Integer.toString(payloadSize));
-					sb.append(", Buffer: ");
-					sb.append(new String(buffer, "UTF-8"));
+					StringBuilder sb = new StringBuilder("ServerReadThread, Payload length: ");
+					sb.append(Integer.toString(packetMetadata.payload_length));
+					sb.append(", Buffer length: ");
+					sb.append(buffer.length);
 					System.out.println(sb.toString());
-					Pack.unpackPayloadAndVerifyChecksum(buffer);
+					ProjectPack.unpackPayloadAndVerifyChecksum(buffer);
+					
+//					monitor.setS
 				}
 			} catch (IOException e) {
 				// Something happened with the connection

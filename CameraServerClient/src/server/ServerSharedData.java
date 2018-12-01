@@ -21,6 +21,10 @@ public class ServerSharedData {
 		state = Byte.MIN_VALUE;
 	}
 
+	//
+	//	Methods for keeping track of TCP connection
+	//
+	
 	public synchronized ServerSocket getServerSocket() {
 		return serverSocket;
 	}
@@ -66,6 +70,10 @@ public class ServerSharedData {
 		while (!shutdown)
 			wait();
 	}
+	
+	//
+	// Methods for handling of state
+	//
 	
 	public synchronized boolean isStateMovie() {
 		return state == Byte.MAX_VALUE;

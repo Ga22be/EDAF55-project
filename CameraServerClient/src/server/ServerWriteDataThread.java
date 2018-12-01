@@ -40,23 +40,29 @@ public class ServerWriteDataThread extends Thread {
 			try {
 				// Blocking wait for connection
 				monitor.waitUntilActive();
-
+				
+				System.out.println("Data writer is active");
 				Socket socket = monitor.getSocket();
 				OutputStream os = socket.getOutputStream();
-
+				
+				// Establish camera connection
+				if (!camera.connect()) {
+					System.out.println("Failed to connect to camera!");
+					System.exit(1);
+				}
+				
 				// Send data packages of different sizes
 				while (true) {
+					long timer = System.currentTimeMillis();
 					long nextTimeout;
 					if(monitor.isStateMovie())
 						nextTimeout = System.currentTimeMillis() + ServerSharedData.MOVIE_TIMEOUT;
 					else
 						nextTimeout = System.currentTimeMillis() + ServerSharedData.IDLE_TIMEOUT;
 					
+					System.out.println("Sending...");
+					
 					// Retrieve image data from the camera
-					if (!camera.connect()) {
-						System.out.println("Failed to connect to camera!");
-						System.exit(1);
-					}
 					byte[] imageBuffer = new byte[AxisM3006V.IMAGE_BUFFER_SIZE];
 					int len = camera.getJPEG(imageBuffer, 0);
 
@@ -70,15 +76,17 @@ public class ServerWriteDataThread extends Thread {
 					
 					// Get camera state
 					byte state = Byte.MIN_VALUE;
-					if(camera.motionDetected())
-						state = Byte.MAX_VALUE;
-					
-					if (!monitor.isStateMovie()) 
-						monitor.setState(state);
-
-					camera.close();
+//					if(camera.motionDetected())
+//						state = Byte.MAX_VALUE;
+//					
+//					if (!monitor.isStateMovie()) 
+//						monitor.setState(state);
 					
 					byte[] packet = ProjectPack.pack(imageBuffer, len, time, state);
+					
+					System.out.println("Payload length: " + len);
+					System.out.println("Sending packet of lenght: " + packet.length);
+					System.out.println("This gives header of length: " + (packet.length-len) + ", which should be: " + ProjectPack.HEADER_SIZE);
 					
 					// Send package
 					os.write(packet, 0, packet.length);
@@ -86,7 +94,10 @@ public class ServerWriteDataThread extends Thread {
 					// Flush data
 					os.flush();
 
+					
+					System.out.println("Time it took to send: " + (System.currentTimeMillis()-timer));
 					// Wait to send next packet in order to achieve expected frame rate
+					System.out.println("Waiting until next send...");
 					Thread.sleep(nextTimeout-System.currentTimeMillis());
 				}
 			} catch (IOException e) {
@@ -95,6 +106,7 @@ public class ServerWriteDataThread extends Thread {
 				// Example: the connection is closed on the client side, but
 				// the server is still trying to read data.
 				monitor.setActive(false);
+				camera.close();
 				System.out.println("No connection on client side");
 			} catch (InterruptedException e) {
 				// Interrupt means shutdown

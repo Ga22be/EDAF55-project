@@ -26,7 +26,7 @@ public class ProjectPack {
 		
 		// Manufacture bytes of header		
 		byte[] timestamp_bytes = ByteUtils.longToBytes(timestamp);
-		byte[] payload_length_bytes = ByteUtils.intToBytes(image.length);
+		byte[] payload_length_bytes = ByteUtils.intToBytes(payload_size);
 
 		// Set header to buffer
 		packet[STATE_OFFSET] = state;
@@ -36,7 +36,7 @@ public class ProjectPack {
 
 		// Manufacture last byte of header (payload checksum)
 		int checksum = 0;
-		for (int i = 0; i < total_size; i++)
+		for (int i = 0; i < payload_size; i++)
 			checksum += packet[i + HEADER_SIZE];
 //		buffer[2] = (byte) (checksum & 0xff);
 		byte[] crc_bytes = ByteUtils.intToBytes(checksum);
@@ -48,10 +48,10 @@ public class ProjectPack {
 	// Unpacking is done in two stages. First the header ...
 	// Return packet metadata
 	//TODO
-	public static PacketMetadata unpackHeaderSize(byte[] buffer) {
+	public static PacketMetadata unpackHeader(byte[] buffer) {
 		byte state = buffer[STATE_OFFSET];
-		long timestamp = ByteUtils.bytesToLong(buffer, TIMESTAMP_OFFSET, TIMESTAMP_SIZE);
-		int payload_length = ByteUtils.bytesToInt(buffer, PAYLOAD_LENGTH_OFFSET, PAYLOAD_LENGTH_SIZE);
+		long timestamp = ByteUtils.bytesToLong(buffer, TIMESTAMP_OFFSET);
+		int payload_length = ByteUtils.bytesToInt(buffer, PAYLOAD_LENGTH_OFFSET);
 		PacketMetadata metadata = new PacketMetadata(state, timestamp, payload_length);
 		return metadata;
 	}
@@ -61,13 +61,13 @@ public class ProjectPack {
 	// TODO
 	public static byte[] unpackPayloadAndVerifyChecksum(byte[] packet) {
 		// Verify integrity of received data
-		int payload_size = unpackHeaderSize(packet).payload_length;
+		int payload_size = unpackHeader(packet).payload_length;
 		int total_size = HEADER_SIZE + payload_size;
 		int checksum = 0;
-		for (int i = 0; i < total_size; i++)
+		for (int i = 0; i < payload_size; i++)
 			checksum += packet[i + HEADER_SIZE];
 
-		int crc = ByteUtils.bytesToInt(packet, CRC_OFFSET, CRC_SIZE);
+		int crc = ByteUtils.bytesToInt(packet, CRC_OFFSET);
 		if (crc != checksum)
 			throw new Error("Payload checksum not verified");
 

@@ -11,10 +11,10 @@ import util.Pack;
 
 public class TestClientWriteThread extends Thread {
 
-	private TestClientSharedData monitor;
+	private SharedConnectionData monitor;
 	private byte[] buffer;
 
-	public TestClientWriteThread(TestClientSharedData mon) {
+	public TestClientWriteThread(SharedConnectionData mon) {
 		monitor = mon;
 		buffer = new byte[8192];
 	}
