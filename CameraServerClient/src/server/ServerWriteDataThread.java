@@ -10,8 +10,8 @@ import java.nio.ByteBuffer;
 
 import com.sun.corba.se.impl.encoding.CodeSetConversion.BTCConverter;
 
-//import se.lth.cs.edaf55.proxycamera.AxisM3006V;
-import se.lth.cs.edaf55.fakecamera.AxisM3006V;
+import se.lth.cs.edaf55.proxycamera.AxisM3006V;
+//import se.lth.cs.edaf55.fakecamera.AxisM3006V;
 
 import util.ProjectPack;
 
@@ -26,8 +26,8 @@ public class ServerWriteDataThread extends Thread {
 	public ServerWriteDataThread(ServerSharedData mon) {
 		monitor = mon;
 		
-		CAMERA_HOST = ServerSharedData.HOST;
-		CAMERA_PORT = ServerSharedData.PORT;
+		CAMERA_HOST = monitor.getHost();
+		CAMERA_PORT = monitor.getPort();
 		
 		camera = new AxisM3006V();
 		camera.init();

@@ -43,12 +43,12 @@ public class Client extends Application {
 		
 		// Image views for streams
 		ImageView imageViews[] = {new ImageView(), new ImageView()};
-		File file0 = new File("D:\\git\\edaf55-project\\CameraServerClient\\src\\client\\cat0.jpg");
-		File file1 = new File("D:\\git\\edaf55-project\\CameraServerClient\\src\\client\\cat1.jpg");
-		Image image0 = new Image(file0.toURI().toString());
-		Image image1 = new Image(file1.toURI().toString());
-		imageViews[0].setImage(image0);
-		imageViews[1].setImage(image1);
+//		File file0 = new File("D:\\git\\edaf55-project\\CameraServerClient\\src\\client\\cat0.jpg");
+//		File file1 = new File("D:\\git\\edaf55-project\\CameraServerClient\\src\\client\\cat1.jpg");
+//		Image image0 = new Image(file0.toURI().toString());
+//		Image image1 = new Image(file1.toURI().toString());
+//		imageViews[0].setImage(image0);
+//		imageViews[1].setImage(image1);
 		movementLabels = new MovementLabel[] {new MovementLabel("Movement"), new MovementLabel("Movement")};
 		Label delayLabels[] = {new Label("- ms"), new Label("- ms")};
 		VBox streamBoxes[] = {new VBox(), new VBox()};

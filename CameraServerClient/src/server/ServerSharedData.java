@@ -9,6 +9,9 @@ public class ServerSharedData {
 	public static final String HOST = "argus-7.student.lth.se";
 	public static final int PORT = 9999;
 	
+	private String cameraHost;
+	private int cameraPort;
+	
 	private ServerSocket serverSocket;
 	private Socket socket;
 	private boolean isActive;
@@ -16,9 +19,12 @@ public class ServerSharedData {
 	private byte state;
 	
 	public static final int IDLE_TIMEOUT = 5000;
-	public static final int MOVIE_TIMEOUT = 1000/25;	
+	public static final int MOVIE_TIMEOUT = 1000/20;	
 
 	public ServerSharedData(String cameraHost, int cameraPort) {
+		this.cameraHost = cameraHost;
+		this.cameraPort = cameraPort;
+		
 		serverSocket = null;
 		socket = null;
 		isActive = false;
@@ -26,6 +32,13 @@ public class ServerSharedData {
 		state = Byte.MIN_VALUE;
 	}
 
+	public synchronized String getHost() {
+		return cameraHost;
+	}
+	
+	public synchronized int getPort() {
+		return cameraPort;
+	}
 	//
 	//	Methods for keeping track of TCP connection
 	//

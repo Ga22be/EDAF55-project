@@ -47,6 +47,7 @@ public class ClientSharedData {
 		while (frameQueues[cameraID].isEmpty() && !shutdown)
 			wait(200);
 //			wait();
+		System.out.println(frameQueues[cameraID].size());
 		return frameQueues[cameraID].poll();
 
 	}

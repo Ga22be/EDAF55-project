@@ -1,14 +1,14 @@
 package server;
 
-//import se.lth.cs.edaf55.proxycamera.AxisM3006V;
-import se.lth.cs.edaf55.fakecamera.AxisM3006V;
+import se.lth.cs.edaf55.proxycamera.AxisM3006V;
+//import se.lth.cs.edaf55.fakecamera.AxisM3006V;
 
 public class CameraServer {
 
 	public static void main(String[] args) {
 		
 		// Connection monitor
-		ServerSharedData sharedData = new ServerSharedData("argus-7.student.lth.se", 9999);
+		ServerSharedData sharedData = new ServerSharedData("argus-8.student.lth.se", 9999);
 		
 		// Connection managers
 		ServerConnectionThread connectionThread = new ServerConnectionThread(sharedData, 9091);
@@ -27,9 +27,9 @@ public class CameraServer {
 		// HTTP SERVER
 		AxisM3006V camera = new AxisM3006V();
 		camera.init();
-		camera.setProxy(ServerSharedData.HOST, ServerSharedData.PORT);
+		camera.setProxy(sharedData.getHost(), sharedData.getPort());
 		
-		SimpleJPEGWebServer webServer = new SimpleJPEGWebServer(camera);
+//		SimpleJPEGWebServer webServer = new SimpleJPEGWebServer(camera);
 //		webServer.start();
 	}
 
