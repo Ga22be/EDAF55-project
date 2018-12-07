@@ -31,8 +31,9 @@ public class Client extends Application {
 	
 	@Override
 	public void start(Stage primaryStage) throws Exception {
-		// INITIALIZE CAMERA SERVER CONNECTION
-		sharedFrameData = new ClientSharedData();	
+		//
+		// BUILDING STREAMING BOXES
+		//
 		
 		// Root pane for GUI
 		BorderPane root = new BorderPane();
@@ -52,6 +53,13 @@ public class Client extends Application {
 			streamBoxes[i].setAlignment(Pos.CENTER);
 			streamBoxes[i].getChildren().addAll(movementLabels[i], imageViews[i], delayLabels[i]);
 		}
+
+		
+		//
+		// INITIALIZE CAMERA SERVER CONNECTION
+		//
+		sharedFrameData = new ClientSharedData();	
+		
 		
 		connectionMonitors[0] = new SharedConnectionData();
 		cameraInteractors[0] = new ClientCameraInteractor(sharedFrameData, connectionMonitors[0], movementLabels[0], "127.0.0.1", 9090, 0);
@@ -60,7 +68,9 @@ public class Client extends Application {
 		
 		sharedFrameData.setVideoState(ProjectPack.STATE_IDLE);
 		
-		
+		//
+		// BUILD THE REST OF THE UI
+		//
 		
 		HBox viewBox = new HBox();
 		viewBox.getChildren().addAll(streamBoxes);
@@ -68,7 +78,7 @@ public class Client extends Application {
 		
 		// Buttons for interface
 		
-		// Frame state
+		// Video state
 		Button autoStateButton = new Button("Auto");
 		Button resetIdleButton = new Button("Idle");
 		Button forceIdleButton = new Button("Force Idle");
@@ -120,7 +130,7 @@ public class Client extends Application {
 		BorderPane bottomBox = new BorderPane();
 		
 		
-		syncStatus = new SyncLabel("-");
+		syncStatus = new SyncLabel("Async");
 		
 		HBox syncBox = new HBox();
 		syncBox.getChildren().addAll(syncButton, asyncButton, autoSyncButton);
@@ -136,10 +146,12 @@ public class Client extends Application {
 		primaryStage.setScene(scene);
 		primaryStage.show();
 		
+		// Create and start thread which will load all images to interface
 		ClientImageLoaderThread loader = new ClientImageLoaderThread(sharedFrameData, imageViews, delayLabels, syncStatus);
 		loader.start();
 	}
 	
+	// Handling gracefull shutdown
 	@Override
 	public void stop() throws Exception {
 		super.stop();

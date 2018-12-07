@@ -9,6 +9,7 @@ import javafx.util.Duration;
 
 public class MovementLabel extends Label {
 	
+	// Warning label with built in flashing method
 	public MovementLabel(String text) {
 		super(text);
 		setFont(Font.font("System", FontWeight.BOLD, 16));
@@ -16,6 +17,7 @@ public class MovementLabel extends Label {
 		setVisible(false);
 	}
 	
+	// Flashing method
 	public void flashMovement() {
         FadeTransition fadeTransition = new FadeTransition(Duration.seconds(0.5), this);
         fadeTransition.setFromValue(0.0);

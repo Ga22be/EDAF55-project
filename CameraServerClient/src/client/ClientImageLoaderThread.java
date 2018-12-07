@@ -29,21 +29,32 @@ public class ClientImageLoaderThread extends Thread {
 		while (!monitor.isShutdown()) {
 			try {
 				long nextDeadline = System.currentTimeMillis() + 35;
-				int waiting = -1;
 				// System.out.println("Trying to fetch frame");
 
 				frames[0] = monitor.getFrame(0);
 				frames[1] = monitor.getFrame(1);
 
-				long diff = -1;
-				long abs_diff = -1;
-				if (frames[0] != null && frames[1] != null) {
-					diff = frames[0].timestamp - frames[1].timestamp;
-					abs_diff = Math.abs(diff);
-					if (abs_diff <= 200) {
-						System.out.println("abs_diff: " + abs_diff);
-						Platform.runLater(() -> syncLabel.setSync());
-						if (abs_diff > 10) {
+				int waiting = -1;
+				byte sync_state = monitor.getSyncState();
+				if (sync_state == ClientSharedData.STATE_AUTO_SYNC || sync_state == ClientSharedData.STATE_FORCED_SYNC) {
+					long diff = -1;
+					long abs_diff = -1;
+					if (frames[0] != null && frames[1] != null) {
+						diff = frames[0].timestamp - frames[1].timestamp;
+						abs_diff = Math.abs(diff);
+						if (abs_diff <= 200 && sync_state != ClientSharedData.STATE_FORCED_SYNC) {
+//							System.out.println("abs_diff: " + abs_diff);
+							Platform.runLater(() -> syncLabel.setSync());
+							if (abs_diff > 60) {
+								if (diff < 0) {
+									// 1 is further ahead than 0
+									waiting = 1;
+								} else {
+									// 0 is further ahead than
+									waiting = 0;
+								}
+							}
+						} else if (sync_state == ClientSharedData.STATE_FORCED_SYNC) {
 							if (diff < 0) {
 								// 1 is further ahead than 0
 								waiting = 1;
@@ -51,17 +62,18 @@ public class ClientImageLoaderThread extends Thread {
 								// 0 is further ahead than
 								waiting = 0;
 							}
+						} else {
+							waiting = -1;
+							Platform.runLater(() -> syncLabel.setAsync());
 						}
-					} else {
-						waiting = -1;
-						Platform.runLater(() -> syncLabel.setAsync());
 					}
+				} else {
+					Platform.runLater(() -> syncLabel.setAsync());
 				}
 
 				for (int i = 0; i < Client.CAMERA_AMOUNT; i++) {
 					if (frames[i] != null) {
 						if (waiting == i) {
-							// Thread.sleep(Math.abs(diff));
 							continue;
 						}
 						ImageView iView = view[i];
@@ -73,8 +85,8 @@ public class ClientImageLoaderThread extends Thread {
 						Platform.runLater(() -> delayLabel.setText((delay) + " ms"));
 					}
 				}
-				System.out.println(
-						"Getting frames and checking sync took: " + (System.currentTimeMillis() - (nextDeadline - 35)));
+//				System.out.println(
+//						"Getting frames and checking sync took: " + (System.currentTimeMillis() - (nextDeadline - 35)));
 
 				// if (frames[0] != null) {
 				// Platform.runLater(() -> view[0].setImage(frames[0].image));
@@ -92,7 +104,7 @@ public class ClientImageLoaderThread extends Thread {
 				// System.out.println("Time to execute image loader: " +
 				// (System.currentTimeMillis()-timer))
 				long timeout = nextDeadline - System.currentTimeMillis();
-				System.out.println("ImageLoader: " + timeout);
+//				System.out.println("ImageLoader: " + timeout);
 				if (timeout > 20)
 					Thread.sleep(timeout);
 

@@ -31,6 +31,7 @@ public class ClientWriteThread extends Thread {
 	public void run() {
 		while (!connectionMonitor.isShutdown()) {
 			try {
+				System.out.println("ClientWrite Looping");
 				// Blocking wait for connection
 				connectionMonitor.waitUntilActive();
 

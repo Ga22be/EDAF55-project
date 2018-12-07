@@ -18,6 +18,8 @@ public class ServerSharedData {
 	private boolean shutdown;
 	private byte state;
 	
+	private int loopCounter = 0;
+	
 	public static final int MOVIE_FRAMERATE = 25;
 	public static final int IDLE_TIMEOUT = 5000;
 	public static final int MOVIE_TIMEOUT = 1000/MOVIE_FRAMERATE;	
@@ -66,7 +68,7 @@ public class ServerSharedData {
 	}
 
 	public synchronized void waitUntilActive() throws InterruptedException {
-		while (!isActive)
+		while (!isActive && !shutdown)
 			wait();
 	}
 
@@ -104,5 +106,21 @@ public class ServerSharedData {
 	
 	public synchronized void setState(byte state) {
 		this.state = state;
+	}
+	
+	//
+	// Methods for handling of loop count
+	//
+	
+	public synchronized void resetCounter() {
+		loopCounter = 0;
+	}
+	
+	public synchronized void incrementCounter() {
+		loopCounter = (loopCounter+1)%(MOVIE_FRAMERATE*5);
+	}
+	
+	public synchronized int getLoopCounter() {
+		return loopCounter;
 	}
 }

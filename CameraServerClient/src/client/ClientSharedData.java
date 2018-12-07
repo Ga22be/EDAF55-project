@@ -54,7 +54,7 @@ public class ClientSharedData {
 //		while (frameQueues[cameraID].isEmpty() && !shutdown)
 //			wait();
 ////			wait(10);
-		System.out.println(frameQueues[cameraID].size());
+//		System.out.println(frameQueues[cameraID].size());
 		return frameQueues[cameraID].poll();
 
 	}
@@ -85,7 +85,7 @@ public class ClientSharedData {
 	// Methods for handling of system sync state
 	//
 
-	public synchronized byte isSyncState() {
+	public synchronized byte getSyncState() {
 		return sync_state;
 	}
 

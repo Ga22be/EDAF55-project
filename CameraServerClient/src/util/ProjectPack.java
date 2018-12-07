@@ -22,7 +22,7 @@ public class ProjectPack {
 	public static final byte STATE_IDLE = Byte.MIN_VALUE;
 
 	// Pack data into byte array buffer
-	// Return packet
+	// Return length of packet
 	public static int pack(byte[] packet, int image_len, byte[] timestamp, byte state) {
 		// Randomize size of package
 		int payload_size = image_len;
@@ -66,7 +66,6 @@ public class ProjectPack {
 	public static byte[] unpackPayloadAndVerifyChecksum(byte[] packet) {
 		// Verify integrity of received data
 		int payload_size = unpackHeader(packet).payload_length;
-		int total_size = HEADER_SIZE + payload_size;
 		int checksum = 0;
 		for (int i = 0; i < payload_size; i++)
 			checksum += packet[i + HEADER_SIZE];

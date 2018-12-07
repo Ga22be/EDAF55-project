@@ -30,7 +30,7 @@ public class ServerReadThread extends Thread {
 				monitor.waitUntilActive();
 
 				System.out.println("Control reader is active");
-				InputStream is = null; // = monitor.getSocket().getInputStream();
+				InputStream is = null;
 				if(!monitor.isShutdown())
 					is = monitor.getSocket().getInputStream();
 
@@ -58,6 +58,7 @@ public class ServerReadThread extends Thread {
 //					System.out.println("Packet length: " + (ProjectPack.HEADER_SIZE + packetMetadata.payload_length));
 					System.out.println("-----SERVER RECIVED STATE CHANGE------");
 					monitor.setState(packetMetadata.state);
+					monitor.resetCounter();
 					
 					// Read payload
 //					size = packetMetadata.payload_length;

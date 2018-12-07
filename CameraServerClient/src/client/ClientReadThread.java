@@ -33,15 +33,17 @@ public class ClientReadThread extends Thread {
 	public void run() {
 		while (!connectionMonitor.isShutdown()) {
 			try {
-				System.out.println("ClientReader waiting until active");
+//				System.out.println("ClientReader waiting until active");
 				connectionMonitor.waitUntilActive();
 
-				System.out.println("Data reader is active");
-				InputStream is = null;
-				if (!connectionMonitor.isShutdown())
-					is = connectionMonitor.getSocket().getInputStream();
+//				System.out.println("Data reader is active");
+				InputStream is = connectionMonitor.getSocket().getInputStream();
+//				if (!connectionMonitor.isShutdown())
+//					is = connectionMonitor.getSocket().getInputStream();
 
 				// Receive data packages of different sizes
+//				System.out.println("isShutdown: " + connectionMonitor.isShutdown());
+//				System.out.println(is);
 				while (true && !connectionMonitor.isShutdown()) {
 					// Read header
 					// System.out.println("Reading new packet...");
@@ -78,12 +80,16 @@ public class ClientReadThread extends Thread {
 
 						byte[] frame = ProjectPack.unpackPayloadAndVerifyChecksum(buffer);
 						frameMonitor.frameArrived(frame, packetMetadata.timestamp, cameraID);
+					} else {
+						System.out.println("-----Client received control message-----");
 					}
 					// if(packetMetadata.state == Byte.MAX_VALUE && frameMonitor.getState() !=
 					// Byte.MAX_VALUE)
 					// frameMonitor.setState(packetMetadata.state);
 					byte state = frameMonitor.getVideoState();
+					// This means we are in "auto" state
 					if ((state == ProjectPack.STATE_IDLE) || (state == ProjectPack.STATE_MOVIE)) {
+						// If client is in IDLE and the incoming message states MOVIE state 
 						if ((state == ProjectPack.STATE_IDLE) && (packetMetadata.state == ProjectPack.STATE_MOVIE)) {
 							frameMonitor.setVideoState(packetMetadata.state);
 							Platform.runLater(() -> movementLabel.flashMovement());

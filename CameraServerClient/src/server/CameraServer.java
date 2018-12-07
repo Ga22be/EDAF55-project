@@ -1,5 +1,7 @@
 package server;
 
+import java.util.Scanner;
+
 import se.lth.cs.edaf55.proxycamera.AxisM3006V;
 //import se.lth.cs.edaf55.fakecamera.AxisM3006V;
 
@@ -31,6 +33,17 @@ public class CameraServer {
 		
 //		SimpleJPEGWebServer webServer = new SimpleJPEGWebServer(camera);
 //		webServer.start();
+		
+		// handle graceful shutdown of camera server
+		Scanner reader = new Scanner(System.in);
+		char command; 
+		while(true) {
+			command = reader.next(".").charAt(0);
+			if (command == 'q') {
+				sharedData.shutdown();
+				break;
+			}
+		}
 	}
 
 }

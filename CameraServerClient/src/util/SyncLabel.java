@@ -1,16 +1,15 @@
 package util;
 
-import javafx.animation.FadeTransition;
 import javafx.scene.control.Label;
 import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
-import javafx.util.Duration;
 
 public class SyncLabel extends Label {
 	private final String sync = "Sync";
 	private final String async = "Async";
 	
+	// Label for sync text with predefined texts
 	public SyncLabel(String text) {
 		super(text);
 		setFont(Font.font("System", FontWeight.BOLD, 20));

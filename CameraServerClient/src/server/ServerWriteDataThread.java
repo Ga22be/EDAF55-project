@@ -46,7 +46,9 @@ public class ServerWriteDataThread extends Thread {
 				
 				System.out.println("Data writer is active");
 				Socket socket = monitor.getSocket();
-				OutputStream os = socket.getOutputStream();
+				OutputStream os = null; // = socket.getOutputStream();
+				if (!monitor.isShutdown())
+					os = socket.getOutputStream();
 				
 				// Establish camera connection
 				if (!camera.connect()) {
@@ -55,7 +57,7 @@ public class ServerWriteDataThread extends Thread {
 				}
 				
 				// Send data packages of different sizes
-				while (true) {
+				while (true && !monitor.isShutdown()) {
 //					long timer = System.currentTimeMillis();
 					long nextDeadline = System.currentTimeMillis() + ServerSharedData.MOVIE_TIMEOUT;
 					byte state = monitor.getState();
@@ -106,7 +108,7 @@ public class ServerWriteDataThread extends Thread {
 //					System.out.println("This gives header of length: " + (packet.length-len) + ", which should be: " + ProjectPack.HEADER_SIZE);
 					int total_length;
 					boolean send = true;
-					if ((state == ProjectPack.STATE_IDLE || state == ProjectPack.STATE_FORCED_IDLE) && loopCounter != 0)
+					if ((state == ProjectPack.STATE_IDLE || state == ProjectPack.STATE_FORCED_IDLE) && monitor.getLoopCounter() != 0)
 						send = false;
 						
 					if(send) {
@@ -135,7 +137,8 @@ public class ServerWriteDataThread extends Thread {
 //					System.out.println("Waiting until next send...");
 //					if(timeToWait > 0 && !(monitor.isStateMovie() && timeToWait > 100))
 					long timeToWait = nextDeadline-System.currentTimeMillis();
-					loopCounter = (loopCounter+1)%(ServerSharedData.MOVIE_FRAMERATE*5);
+					monitor.incrementCounter();
+//					loopCounter = (loopCounter+1)%(ServerSharedData.MOVIE_FRAMERATE*5);
 					if(timeToWait > 0)
 						Thread.sleep(timeToWait);
 				}
