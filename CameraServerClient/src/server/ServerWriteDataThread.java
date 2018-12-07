@@ -23,11 +23,11 @@ public class ServerWriteDataThread extends Thread {
 	private int CAMERA_PORT;
 	private AxisM3006V camera;
 	
-	public ServerWriteDataThread(ServerSharedData mon, String host, int port) {
+	public ServerWriteDataThread(ServerSharedData mon) {
 		monitor = mon;
 		
-		CAMERA_HOST = host;
-		CAMERA_PORT = port;
+		CAMERA_HOST = ServerSharedData.HOST;
+		CAMERA_PORT = ServerSharedData.PORT;
 		
 		camera = new AxisM3006V();
 		camera.init();
@@ -55,50 +55,61 @@ public class ServerWriteDataThread extends Thread {
 				while (true) {
 					long timer = System.currentTimeMillis();
 					long nextTimeout;
-					if(monitor.isStateMovie())
+					byte state = monitor.getState();
+					if((state == ProjectPack.STATE_FORCED_MOVIE) || (state == ProjectPack.STATE_MOVIE))
 						nextTimeout = System.currentTimeMillis() + ServerSharedData.MOVIE_TIMEOUT;
 					else
 						nextTimeout = System.currentTimeMillis() + ServerSharedData.IDLE_TIMEOUT;
 					
-					System.out.println("Sending...");
+//					System.out.println("Sending...");
 					
 					// Retrieve image data from the camera
-					byte[] imageBuffer = new byte[AxisM3006V.IMAGE_BUFFER_SIZE];
-					int len = camera.getJPEG(imageBuffer, 0);
+					byte[] packetBuffer = new byte[AxisM3006V.IMAGE_BUFFER_SIZE];
+					int len = camera.getJPEG(packetBuffer, ProjectPack.PAYLOAD_OFFSET);
 
 					// Retrieve a timestamp as a sequence of bytes.
 					byte[] timeBuffer = new byte[AxisM3006V.TIME_ARRAY_SIZE];
-					camera.getTime(timeBuffer, 0);
+//					camera.getTime(timeBuffer, imageBuffer);
+					camera.getTime(packetBuffer, ProjectPack.TIMESTAMP_OFFSET);
 					
 					// This format is convenient for sending over the network,
 					// but to use it, we need to convert it to a long.
-					long time = ByteBuffer.wrap(timeBuffer).getLong();
+//					long time = ByteBuffer.wrap(timeBuffer).getLong();
 					
 					// Get camera state
-					byte state = Byte.MIN_VALUE;
-//					if(camera.motionDetected())
-//						state = Byte.MAX_VALUE;
-//					
-//					if (!monitor.isStateMovie()) 
-//						monitor.setState(state);
+//					byte state;
+//					if(camera.motionDetected() && !(monitor.getState() == ProjectPack.STATE_MOVIE))
+//						monitor.setState(Byte.MAX_VALUE);
+					state = monitor.getState();
+					if ((state == ProjectPack.STATE_IDLE) || (state == ProjectPack.STATE_MOVIE)) {
+						if (state == ProjectPack.STATE_IDLE && camera.motionDetected()) {
+							monitor.setState(ProjectPack.STATE_MOVIE);
+							System.out.println("Pushing state change to movie towards client");
+						}
+					}
+						
+					state = monitor.getState();
 					
-					byte[] packet = ProjectPack.pack(imageBuffer, len, time, state);
+//					byte[] packet = ProjectPack.pack(packetBuffer, len, timeBuffer, state);
+					int total_length = ProjectPack.pack(packetBuffer, len, timeBuffer, state);
 					
-					System.out.println("Payload length: " + len);
-					System.out.println("Sending packet of lenght: " + packet.length);
-					System.out.println("This gives header of length: " + (packet.length-len) + ", which should be: " + ProjectPack.HEADER_SIZE);
+//					System.out.println("Payload length: " + len);
+//					System.out.println("Sending packet of lenght: " + packet.length);
+//					System.out.println("This gives header of length: " + (packet.length-len) + ", which should be: " + ProjectPack.HEADER_SIZE);
 					
 					// Send package
-					os.write(packet, 0, packet.length);
+					os.write(packetBuffer, 0, total_length);
 
 					// Flush data
 					os.flush();
 
 					
-					System.out.println("Time it took to send: " + (System.currentTimeMillis()-timer));
+//					System.out.println("Time it took to send: " + (System.currentTimeMillis()-timer));
 					// Wait to send next packet in order to achieve expected frame rate
-					System.out.println("Waiting until next send...");
-					Thread.sleep(nextTimeout-System.currentTimeMillis());
+//					System.out.println("Waiting until next send...");
+					long timeToWait = nextTimeout-System.currentTimeMillis();
+					if(timeToWait > 0 && !(monitor.isStateMovie() && timeToWait > 100)) 
+						Thread.sleep(timeToWait);
 				}
 			} catch (IOException e) {
 				// Something happened with the connection
@@ -107,7 +118,7 @@ public class ServerWriteDataThread extends Thread {
 				// the server is still trying to read data.
 				monitor.setActive(false);
 				camera.close();
-				System.out.println("No connection on client side");
+				System.out.println("No connection on server writer side");
 			} catch (InterruptedException e) {
 				// Interrupt means shutdown
 				monitor.shutdown();

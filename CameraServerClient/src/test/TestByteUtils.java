@@ -1,6 +1,9 @@
 package test;
 
 import util.ByteUtils;
+
+import java.nio.ByteBuffer;
+
 import javax.xml.bind.DatatypeConverter;
 
 public class TestByteUtils {
@@ -22,6 +25,8 @@ public class TestByteUtils {
 		byte[] longerBuffer = new byte[Long.BYTES * 4];
 		System.arraycopy(bytes, 0, longerBuffer, Long.BYTES, bytes.length);
 		System.out.println(DatatypeConverter.printHexBinary(longerBuffer));
+		long time = ByteBuffer.wrap(bytes).getLong();
+		System.out.println(time);
 		long newLongerValue = ByteUtils.bytesToLong(longerBuffer, Long.BYTES);
 		System.out.println(newLongerValue);
 		

@@ -9,11 +9,13 @@ public class TestClientSharedData {
 	
 	// Video variables
 	private byte state;
+	private boolean[] stateIsUpToDate;
 	private ConcurrentLinkedQueue<MovieFrame> frames;
 
 	public TestClientSharedData() {
 		state = Byte.MIN_VALUE;
 		frames = new ConcurrentLinkedQueue<MovieFrame>();
+		stateIsUpToDate = new boolean[] {true,true};
 	}
 	
 	public synchronized void shutdown() {
@@ -46,5 +48,27 @@ public class TestClientSharedData {
 			return null;
 		return frames.remove();
 
+	}
+	
+	//
+	// Methods for handling of system state
+	//
+	
+	public synchronized void waitUntilStateChanged(int cameraIndex) throws InterruptedException {
+		while(stateIsUpToDate[cameraIndex] && !shutdown) 
+			wait();
+		stateIsUpToDate[cameraIndex] = true;
+	}
+	
+	public synchronized byte getState() {
+		return state;
+	}
+	
+	public synchronized void setState(byte state) {
+		this.state = state;
+		for (int i = 0; i < stateIsUpToDate.length; i++) {
+			stateIsUpToDate[i] = false;
+		}
+		notifyAll();
 	}
 }

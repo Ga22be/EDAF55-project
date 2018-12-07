@@ -7,37 +7,41 @@ import java.net.ServerSocket;
 import java.net.Socket;
 import java.net.UnknownHostException;
 
-import util.Pack;
+import util.ByteUtils;
+import util.ProjectPack;
 
 public class TestClientWriteThread extends Thread {
 
-	private SharedConnectionData monitor;
+	private SharedConnectionData connectionMonitor;
+	private TestClientSharedData frameMonitor;
 	private byte[] buffer;
+	
+	private byte oldState = Byte.MIN_VALUE;
 
-	public TestClientWriteThread(SharedConnectionData mon) {
-		monitor = mon;
-		buffer = new byte[8192];
+	public TestClientWriteThread(SharedConnectionData conMon, TestClientSharedData frameMon) {
+		connectionMonitor = conMon;
+		frameMonitor = frameMon;
+		buffer = new byte[ProjectPack.HEADER_SIZE];
 	}
 
 	// Send packages of random size to an active connection.
 	public void run() {
-		while (!monitor.isShutdown()) {
+		while (!connectionMonitor.isShutdown()) {
 			try {
 				// Blocking wait for connection
-				monitor.waitUntilActive();
+				connectionMonitor.waitUntilActive();
 
-				Socket socket = monitor.getSocket();
+				Socket socket = connectionMonitor.getSocket();
 				OutputStream os = socket.getOutputStream();
 
 				// Send data packages of different sizes
 				while (true) {
-					int size = Pack.pack(buffer);
-					StringBuilder sb = new StringBuilder("ClientWriteThread, Size: ");
-					sb.append(Integer.toString(size));
-					sb.append(", Buffer: ");
-					sb.append(new String(buffer, "UTF-8"));
-					System.out.println(sb.toString());
-					// Utils.printBuffer("ServerWriteThread", size, buffer);
+					frameMonitor.waitUntilStateChanged(0);
+					System.out.println("SENDING STATE");
+					
+					byte state = frameMonitor.getState();
+					
+					int size = ProjectPack.pack(buffer, 0, ByteUtils.longToBytes(0), state);
 
 					// Send package
 					os.write(buffer, 0, size);
@@ -46,19 +50,22 @@ public class TestClientWriteThread extends Thread {
 					os.flush();
 
 					// "Fake" work done before sending next package
-					Thread.sleep(2000);
+//					Thread.sleep(2000);
 				}
 			} catch (IOException e) {
 				// Something happened with the connection
 				//
 				// Example: the connection is closed on the client side, but
 				// the server is still trying to read data.
-				monitor.setActive(false);
+				connectionMonitor.setActive(false);
 				System.out.println("No connection on client side");
 			} catch (InterruptedException e) {
 				// Interrupt means shutdown
-				monitor.shutdown();
+				connectionMonitor.shutdown();
 				break;
+			} catch (NullPointerException e) {
+				connectionMonitor.shutdown();
+				System.out.println("Null pointer exception, assuming shutdown");
 			}
 		}
 

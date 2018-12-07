@@ -3,7 +3,12 @@ package server;
 import java.net.ServerSocket;
 import java.net.Socket;
 
+import util.ProjectPack;
+
 public class ServerSharedData {
+	public static final String HOST = "argus-7.student.lth.se";
+	public static final int PORT = 9999;
+	
 	private ServerSocket serverSocket;
 	private Socket socket;
 	private boolean isActive;
@@ -76,7 +81,11 @@ public class ServerSharedData {
 	//
 	
 	public synchronized boolean isStateMovie() {
-		return state == Byte.MAX_VALUE;
+		return state == ProjectPack.STATE_MOVIE;
+	}
+
+	public synchronized byte getState() {
+		return state;
 	}
 	
 	public synchronized void setState(byte state) {

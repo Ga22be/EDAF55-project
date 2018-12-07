@@ -23,7 +23,7 @@ import java.util.Scanner;
  * Itsy bitsy teeny weeny web server. Always returns an image, regardless of the
  * requested file name.
  */
-public class SimpleJPEGWebServer {
+public class SimpleJPEGWebServer{
 
 	/**
 	 * An Axis camera that runs proxyserver. This has to match a proxyserver you

@@ -16,38 +16,42 @@ import java.net.Socket;
 import java.nio.ByteBuffer;
 import java.util.Scanner;
 
-import se.lth.cs.edaf55.proxycamera.AxisM3006V;
-// import se.lth.cs.edaf55.fakecamera.AxisM3006V;
+//import se.lth.cs.edaf55.proxycamera.AxisM3006V;
+import se.lth.cs.edaf55.fakecamera.AxisM3006V;
 
 /**
  * Itsy bitsy teeny weeny web server. Always returns an image, regardless of the
  * requested file name.
  */
-public class SimpleJPEGWebServer {
+public class SimpleJPEGWebServer extends Thread{
 
 	/**
 	 * An Axis camera that runs proxyserver. This has to match a proxyserver you
 	 * have started on the given camera host.
 	 */
-	private static String CAMERA_HOST = "argus-2.student.lth.se";
-	private static int CAMERA_PORT = 8888;
+	private String CAMERA_HOST = ServerSharedData.HOST;
+	private int CAMERA_PORT = ServerSharedData.PORT;
 
 	/** Port number for web server. The client will connect on this port. */
 	private static final int WEB_SERVER_PORT = 8080;
-
-	// ----------------------------------------------------------- MAIN PROGRAM
-
-	public static void main(String[] args) throws IOException {
-		SimpleJPEGWebServer server = new SimpleJPEGWebServer();
-
-		AxisM3006V camera = new AxisM3006V();
-		camera.init();
-		camera.setProxy(CAMERA_HOST, CAMERA_PORT);
-
-		server.handleRequests(camera, WEB_SERVER_PORT);
+	
+	private AxisM3006V camera;
+	
+	
+	public SimpleJPEGWebServer(AxisM3006V camera) {
+		this.camera = camera;
 	}
-
-	// --------------------------------------------------------- PUBLIC METHODS
+	
+	@Override
+	public void run() {
+		while (true) {
+			try {
+				handleRequests(camera, WEB_SERVER_PORT);
+			} catch (IOException e) {
+				e.printStackTrace();
+			}			
+		}
+	}
 
 	/**
 	 * This method handles client requests. Runs in an eternal loop that does the

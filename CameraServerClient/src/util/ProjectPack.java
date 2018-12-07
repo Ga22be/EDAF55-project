@@ -14,25 +14,31 @@ public class ProjectPack {
 	public static final int PAYLOAD_LENGTH_OFFSET = TIMESTAMP_OFFSET + TIMESTAMP_SIZE;
 	public static final int CRC_OFFSET = PAYLOAD_LENGTH_OFFSET + PAYLOAD_LENGTH_SIZE;
 	public static final int PAYLOAD_OFFSET = CRC_OFFSET + CRC_SIZE;
+	
+	// Definition of states
+	public static final byte STATE_FORCED_MOVIE = Byte.MAX_VALUE/2;
+	public static final byte STATE_FORCED_IDLE = Byte.MIN_VALUE/2;
+	public static final byte STATE_MOVIE = Byte.MAX_VALUE;
+	public static final byte STATE_IDLE = Byte.MIN_VALUE;
 
 	// Pack data into byte array buffer
 	// Return packet
-	public static byte[] pack(byte[] image, int image_len, long timestamp, byte state) {
+	public static int pack(byte[] packet, int image_len, byte[] timestamp, byte state) {
 		// Randomize size of package
 		int payload_size = image_len;
 		int total_size = HEADER_SIZE + payload_size;
 
-		byte[] packet = new byte[total_size];
+//		byte[] packet = new byte[total_size];
 		
 		// Manufacture bytes of header		
-		byte[] timestamp_bytes = ByteUtils.longToBytes(timestamp);
+//		byte[] timestamp_bytes = ByteUtils.longToBytes(timestamp);
 		byte[] payload_length_bytes = ByteUtils.intToBytes(payload_size);
 
 		// Set header to buffer
 		packet[STATE_OFFSET] = state;
-		System.arraycopy(timestamp_bytes, 		0, packet, TIMESTAMP_OFFSET, 		TIMESTAMP_SIZE);
+//		System.arraycopy(timestamp,		 		0, packet, TIMESTAMP_OFFSET, 		TIMESTAMP_SIZE);
 		System.arraycopy(payload_length_bytes, 	0, packet, PAYLOAD_LENGTH_OFFSET, 	PAYLOAD_LENGTH_SIZE);
-		System.arraycopy(image, 				0, packet, PAYLOAD_OFFSET, 			payload_size);
+//		System.arraycopy(image, 				0, packet, PAYLOAD_OFFSET, 			payload_size);
 
 		// Manufacture last byte of header (payload checksum)
 		int checksum = 0;
@@ -42,12 +48,11 @@ public class ProjectPack {
 		byte[] crc_bytes = ByteUtils.intToBytes(checksum);
 		System.arraycopy(crc_bytes, 0, packet, CRC_OFFSET, CRC_SIZE);
 		
-		return packet;
+		return total_size;
 	}
 
 	// Unpacking is done in two stages. First the header ...
 	// Return packet metadata
-	//TODO
 	public static PacketMetadata unpackHeader(byte[] buffer) {
 		byte state = buffer[STATE_OFFSET];
 		long timestamp = ByteUtils.bytesToLong(buffer, TIMESTAMP_OFFSET);
@@ -58,7 +63,6 @@ public class ProjectPack {
 
 	// ... and then the payload
 	// Return the payload data
-	// TODO
 	public static byte[] unpackPayloadAndVerifyChecksum(byte[] packet) {
 		// Verify integrity of received data
 		int payload_size = unpackHeader(packet).payload_length;

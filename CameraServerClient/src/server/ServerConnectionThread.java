@@ -55,12 +55,13 @@ public class ServerConnectionThread extends Thread {
 			} catch (InterruptedException e) {
 				// Interrupt means shutdown
 				monitor.shutdown();
+				System.out.println("Connection interrupted, ConnectionThread");
 				break;
 			}
 
 			// Something happened with the connection
 			monitor.setActive(false);
-			System.out.println("No connection on server side");
+			System.out.println("No connection on server connection side");
 
 			// Close the socket before attempting reconnect
 			try {
