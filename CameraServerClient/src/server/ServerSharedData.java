@@ -18,8 +18,9 @@ public class ServerSharedData {
 	private boolean shutdown;
 	private byte state;
 	
+	public static final int MOVIE_FRAMERATE = 25;
 	public static final int IDLE_TIMEOUT = 5000;
-	public static final int MOVIE_TIMEOUT = 1000/20;	
+	public static final int MOVIE_TIMEOUT = 1000/MOVIE_FRAMERATE;	
 
 	public ServerSharedData(String cameraHost, int cameraPort) {
 		this.cameraHost = cameraHost;

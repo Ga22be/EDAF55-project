@@ -8,14 +8,10 @@ import javafx.geometry.Pos;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
-import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
-import javafx.scene.paint.Color;
-import javafx.scene.text.Font;
-import javafx.scene.text.FontWeight;
 import javafx.stage.Stage;
 import se.lth.cs.edaf55.Camera;
 import util.MovementLabel;
@@ -62,7 +58,7 @@ public class Client extends Application {
 		connectionMonitors[1] = new SharedConnectionData();
 		cameraInteractors[1] = new ClientCameraInteractor(sharedFrameData, connectionMonitors[1], movementLabels[1], "127.0.0.1", 9091, 1);
 		
-		sharedFrameData.setState(ProjectPack.STATE_IDLE);
+		sharedFrameData.setVideoState(ProjectPack.STATE_IDLE);
 		
 		
 		
@@ -82,31 +78,43 @@ public class Client extends Application {
 		
 		autoStateButton.setOnAction(e -> {
 			byte newState = ProjectPack.STATE_IDLE;
-			byte currentState = sharedFrameData.getState();
+			byte currentState = sharedFrameData.getVideoState();
 			if (currentState == ProjectPack.STATE_MOVIE) {
 				newState = ProjectPack.STATE_MOVIE;
 			}
-			sharedFrameData.setState(newState);
-			System.out.println("State changed to auto");
+			sharedFrameData.setVideoState(newState);
+			System.out.println("Video state changed to auto");
 		});
 		resetIdleButton.setOnAction(e -> {
-			sharedFrameData.setState(ProjectPack.STATE_IDLE);
-			System.out.println("State changed to idle");
+			sharedFrameData.setVideoState(ProjectPack.STATE_IDLE);
+			System.out.println("Video state changed to idle");
 		});
 		forceIdleButton.setOnAction(e -> {
-			sharedFrameData.setState(ProjectPack.STATE_FORCED_IDLE);
-			System.out.println("State changed to forced idle");
+			sharedFrameData.setVideoState(ProjectPack.STATE_FORCED_IDLE);
+			System.out.println("Video state changed to forced idle");
 		});
 		forceMovieButton.setOnAction(e -> {
-			sharedFrameData.setState(ProjectPack.STATE_FORCED_MOVIE);
-			System.out.println("State changed to forced movie");
+			sharedFrameData.setVideoState(ProjectPack.STATE_FORCED_MOVIE);
+			System.out.println("Video state changed to forced movie");
 		});
 		
 		// Sync state
 		Button autoSyncButton = new Button("Auto");
 		Button syncButton = new Button("Force Sync");
 		Button asyncButton = new Button("Force Async");
-
+		
+		autoSyncButton.setOnAction(e -> {
+			sharedFrameData.setSyncState(ClientSharedData.STATE_AUTO_SYNC);
+			System.out.println("Sync state changed to auto");
+		});
+		syncButton.setOnAction(e -> {
+			sharedFrameData.setSyncState(ClientSharedData.STATE_FORCED_SYNC);
+			System.out.println("Sync state changed to forced sync");
+		});
+		asyncButton.setOnAction(e -> {
+			sharedFrameData.setSyncState(ClientSharedData.STATE_FORCED_ASYNC);
+			System.out.println("Sync state changed to forced async");
+		});
 		
 		// Bottom control bar
 		BorderPane bottomBox = new BorderPane();

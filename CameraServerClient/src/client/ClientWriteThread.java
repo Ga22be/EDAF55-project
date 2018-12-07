@@ -39,10 +39,10 @@ public class ClientWriteThread extends Thread {
 
 				// Send data packages of different sizes
 				while (true) {
-					frameMonitor.waitUntilStateChanged(cameraID);
+					frameMonitor.waitUntilVideoStateChanged(cameraID);
 					System.out.println("SENDING STATE");
 					
-					byte state = frameMonitor.getState();
+					byte state = frameMonitor.getVideoState();
 					
 					int size = ProjectPack.pack(buffer, 0, ByteUtils.longToBytes(0), state);
 

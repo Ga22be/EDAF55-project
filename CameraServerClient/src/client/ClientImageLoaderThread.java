@@ -4,6 +4,7 @@ import javafx.application.Platform;
 import javafx.scene.control.Label;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
+import server.ServerSharedData;
 import util.MovieFrame;
 import util.ProjectPack;
 import util.SyncLabel;
@@ -15,8 +16,6 @@ public class ClientImageLoaderThread extends Thread {
 	private SyncLabel syncLabel;
 	private long[] lastTimestamp = new long[Client.CAMERA_AMOUNT];
 	private MovieFrame[] frames = new MovieFrame[Client.CAMERA_AMOUNT];
-	
-	private int waiting = -1;
 
 	public ClientImageLoaderThread(ClientSharedData monitor, ImageView[] view, Label[] label, SyncLabel syncLabel) {
 		this.syncLabel = syncLabel;
@@ -29,27 +28,29 @@ public class ClientImageLoaderThread extends Thread {
 	public void run() {
 		while (!monitor.isShutdown()) {
 			try {
-//				System.out.println("Trying to fetch frame");
+				long nextDeadline = System.currentTimeMillis() + 35;
+				int waiting = -1;
+				// System.out.println("Trying to fetch frame");
 
 				frames[0] = monitor.getFrame(0);
 				frames[1] = monitor.getFrame(1);
-				
+
 				long diff = -1;
+				long abs_diff = -1;
 				if (frames[0] != null && frames[1] != null) {
 					diff = frames[0].timestamp - frames[1].timestamp;
-//				if(Math.abs(frames[0].timestamp - frames[1].timestamp) <= 200) {
-//					Platform.runLater(() -> syncLabel.setSync()); 
-//				} else {
-//					Platform.runLater(() -> syncLabel.setAsync());
-//				}
-					if (Math.abs(diff) <= 200) {
+					abs_diff = Math.abs(diff);
+					if (abs_diff <= 200) {
+						System.out.println("abs_diff: " + abs_diff);
 						Platform.runLater(() -> syncLabel.setSync());
-						if (diff < 0) {
-							// 1 is further ahead than 0
-							waiting = 1;
-						} else {
-							// 0 is further ahead than
-							waiting = 0;
+						if (abs_diff > 10) {
+							if (diff < 0) {
+								// 1 is further ahead than 0
+								waiting = 1;
+							} else {
+								// 0 is further ahead than
+								waiting = 0;
+							}
 						}
 					} else {
 						waiting = -1;
@@ -60,7 +61,8 @@ public class ClientImageLoaderThread extends Thread {
 				for (int i = 0; i < Client.CAMERA_AMOUNT; i++) {
 					if (frames[i] != null) {
 						if (waiting == i) {
-							Thread.sleep(Math.abs(diff));
+							// Thread.sleep(Math.abs(diff));
+							continue;
 						}
 						ImageView iView = view[i];
 						Image frame = frames[i].image;
@@ -71,19 +73,28 @@ public class ClientImageLoaderThread extends Thread {
 						Platform.runLater(() -> delayLabel.setText((delay) + " ms"));
 					}
 				}
+				System.out.println(
+						"Getting frames and checking sync took: " + (System.currentTimeMillis() - (nextDeadline - 35)));
 
-//				if (frames[0] != null) {
-//					Platform.runLater(() -> view[0].setImage(frames[0].image));
-//					long delay = frames[0].timestamp-lastTimestamp[0];
-//					lastTimestamp[0] = frames[0].timestamp;
-//					Platform.runLater(() -> label[0].setText((delay) + " ms"));
-//				} 
-//				if (frames[1] != null) {
-//					Platform.runLater(() -> view[1].setImage(frames[1].image));
-//					long delay = frames[1].timestamp-lastTimestamp[1];
-//					lastTimestamp[1] = frames[1].timestamp;
-//					Platform.runLater(() -> label[1].setText((delay) + " ms"));					
-//				}
+				// if (frames[0] != null) {
+				// Platform.runLater(() -> view[0].setImage(frames[0].image));
+				// long delay = frames[0].timestamp-lastTimestamp[0];
+				// lastTimestamp[0] = frames[0].timestamp;
+				// Platform.runLater(() -> label[0].setText((delay) + " ms"));
+				// }
+				// if (frames[1] != null) {
+				// Platform.runLater(() -> view[1].setImage(frames[1].image));
+				// long delay = frames[1].timestamp-lastTimestamp[1];
+				// lastTimestamp[1] = frames[1].timestamp;
+				// Platform.runLater(() -> label[1].setText((delay) + " ms"));
+				// }
+
+				// System.out.println("Time to execute image loader: " +
+				// (System.currentTimeMillis()-timer))
+				long timeout = nextDeadline - System.currentTimeMillis();
+				System.out.println("ImageLoader: " + timeout);
+				if (timeout > 20)
+					Thread.sleep(timeout);
 
 			} catch (InterruptedException e) {
 				System.err.println("ImageLoader was interrupted");
