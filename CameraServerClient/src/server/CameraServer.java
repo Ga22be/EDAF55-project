@@ -2,23 +2,46 @@ package server;
 
 import java.util.Scanner;
 
-import se.lth.cs.edaf55.proxycamera.AxisM3006V;
-//import se.lth.cs.edaf55.fakecamera.AxisM3006V;
+//import se.lth.cs.edaf55.proxycamera.AxisM3006V;
+import se.lth.cs.edaf55.fakecamera.AxisM3006V;
 
 public class CameraServer {
 
 	public static void main(String[] args) {
-
+		
+		// ==========================================
+		// =	Set which camera to launch, 0 or 1	=
+		// ==========================================
+		int toLaunch = 0; // 0 or 1
+		
+		// General config
+		int cameraID = 6 + (toLaunch*2);
+		int cameraPort = 9999;
+		int cameraServerPort = 9090+toLaunch;
+		int cameraWebServerPort = 8080+toLaunch;
+		
 		// Connection monitor
-		ServerSharedData sharedData = new ServerSharedData("argus-8.student.lth.se", 9999);
+		ServerSharedData sharedData = new ServerSharedData("argus-" + cameraID + ".student.lth.se", cameraPort);
+
+		// Create connection to camera
+		AxisM3006V camera = new AxisM3006V();
+		camera.init();
+		camera.setProxy(sharedData.getHost(), sharedData.getPort());
+		
+		// Establish camera connection
+		if (!camera.connect()) {
+			System.out.println("Failed to connect to camera!");
+			System.exit(1);
+		}
+
 
 		// Connection managers
-		ServerConnectionThread connectionThread = new ServerConnectionThread(sharedData, 9091);
+		ServerConnectionThread connectionThread = new ServerConnectionThread(sharedData, cameraServerPort);
 		ServerShutdownThread shutdownThread = new ServerShutdownThread(sharedData);
 
 		// Data reader
 		ServerReadThread readThread = new ServerReadThread(sharedData);
-		ServerWriteDataThread writeThread = new ServerWriteDataThread(sharedData);
+		ServerWriteDataThread writeThread = new ServerWriteDataThread(sharedData, camera);
 
 		// Starting threads
 		connectionThread.start();
@@ -27,11 +50,8 @@ public class CameraServer {
 		writeThread.start();
 
 		// HTTP SERVER
-		AxisM3006V camera = new AxisM3006V();
-		camera.init();
-		camera.setProxy(sharedData.getHost(), sharedData.getPort());
 
-		SimpleJPEGWebServer webServer = new SimpleJPEGWebServer(sharedData, camera, 8081);
+		SimpleJPEGWebServer webServer = new SimpleJPEGWebServer(sharedData, camera, cameraWebServerPort);
 		webServer.start();
 
 		// handle graceful shutdown of camera server
@@ -47,6 +67,7 @@ public class CameraServer {
 			}
 		}
 		reader.close();
+		camera.close();
 
 		// Give sockets time to shut down
 		try {

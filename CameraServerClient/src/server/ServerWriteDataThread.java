@@ -5,8 +5,8 @@ import java.io.OutputStream;
 import java.net.Socket;
 
 
-import se.lth.cs.edaf55.proxycamera.AxisM3006V;
-//import se.lth.cs.edaf55.fakecamera.AxisM3006V;
+//import se.lth.cs.edaf55.proxycamera.AxisM3006V;
+import se.lth.cs.edaf55.fakecamera.AxisM3006V;
 import util.ByteUtils;
 import util.ProjectPack;
 
@@ -15,21 +15,15 @@ public class ServerWriteDataThread extends Thread {
 	private ServerSharedData monitor;
 	
 	// camera information
-	private String CAMERA_HOST;
-	private int CAMERA_PORT;
 	private AxisM3006V camera;
 	
 	private byte[] controlBuffer = new byte[ProjectPack.HEADER_SIZE];
 	
-	public ServerWriteDataThread(ServerSharedData mon) {
-		monitor = mon;
+	public ServerWriteDataThread(ServerSharedData monitor, AxisM3006V camera) {
+		this.monitor = monitor;
+
+		this.camera = camera;
 		
-		CAMERA_HOST = monitor.getHost();
-		CAMERA_PORT = monitor.getPort();
-		
-		camera = new AxisM3006V();
-		camera.init();
-		camera.setProxy(CAMERA_HOST, CAMERA_PORT);
 	}
 
 	// Send packages of random size to an active connection.
@@ -44,13 +38,7 @@ public class ServerWriteDataThread extends Thread {
 				OutputStream os = null;
 				if (!monitor.isShutdown())
 					os = socket.getOutputStream();
-				
-				// Establish camera connection
-				if (!camera.connect()) {
-					System.out.println("Failed to connect to camera!");
-					System.exit(1);
-				}
-				
+								
 				// Send data packages of different sizes and detect motion
 				while (true && !monitor.isShutdown()) {
 					long nextDeadline = System.currentTimeMillis() + ServerSharedData.MOVIE_TIMEOUT;
@@ -113,7 +101,6 @@ public class ServerWriteDataThread extends Thread {
 				// Example: the connection is closed on the client side, but
 				// the server is still trying to read data.
 				monitor.setActive(false);
-				camera.close();
 				System.out.println("No connection on server writer side");
 			} catch (InterruptedException e) {
 				// Interrupt means shutdown

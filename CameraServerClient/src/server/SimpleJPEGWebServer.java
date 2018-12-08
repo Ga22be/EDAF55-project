@@ -15,8 +15,8 @@ import java.net.ServerSocket;
 import java.net.Socket;
 import java.util.Scanner;
 
-import se.lth.cs.edaf55.proxycamera.AxisM3006V;
-//import se.lth.cs.edaf55.fakecamera.AxisM3006V;
+//import se.lth.cs.edaf55.proxycamera.AxisM3006V;
+import se.lth.cs.edaf55.fakecamera.AxisM3006V;
 
 /**
  * Itsy bitsy teeny weeny web server. Always returns an image, regardless of the
@@ -98,11 +98,6 @@ public class SimpleJPEGWebServer extends Thread{
 					out.println("Cache-Control: no-cache");
 					out.println(); // Empty line means 'end of headers'
 
-					// Retrieve image data from the camera
-					if (!camera.connect()) {
-						System.out.println("Failed to connect to camera!");
-						System.exit(1);
-					}
 					byte[] imageBuffer = new byte[AxisM3006V.IMAGE_BUFFER_SIZE];
 					int len = camera.getJPEG(imageBuffer, 0);
 
@@ -111,8 +106,6 @@ public class SimpleJPEGWebServer extends Thread{
 					camera.getTime(timeBuffer, 0);
 
 					out.write(imageBuffer, 0, len);
-					
-					camera.close();
 				} else {
 					// Got some other request. Respond with an error message.
 					out.println("HTTP/1.0 501 Method not implemented");
