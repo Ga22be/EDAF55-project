@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.io.InputStream;
 
 import javafx.application.Platform;
+import util.BadChecksumException;
 import util.MovementLabel;
 import util.PacketMetadata;
 import util.ProjectPack;
@@ -29,24 +30,19 @@ public class ClientReadThread extends Thread {
 		movementLabel = mLabel;
 	}
 
-	// Send packages of random size to active connections
+	// Receive and handle frame data from camera
 	public void run() {
 		while (!connectionMonitor.isShutdown()) {
 			try {
-//				System.out.println("ClientReader waiting until active");
 				connectionMonitor.waitUntilActive();
 
-//				System.out.println("Data reader is active");
-				InputStream is = connectionMonitor.getSocket().getInputStream();
-//				if (!connectionMonitor.isShutdown())
-//					is = connectionMonitor.getSocket().getInputStream();
+				InputStream is = null; 
+				if (!connectionMonitor.isShutdown())
+					is = connectionMonitor.getSocket().getInputStream();
 
 				// Receive data packages of different sizes
-//				System.out.println("isShutdown: " + connectionMonitor.isShutdown());
-//				System.out.println(is);
 				while (true && !connectionMonitor.isShutdown()) {
 					// Read header
-					// System.out.println("Reading new packet...");
 					int size = ProjectPack.HEADER_SIZE;
 					int n = 0;
 					while ((n = is.read(header_buffer, n, size)) > 0) {
@@ -57,12 +53,6 @@ public class ClientReadThread extends Thread {
 
 					// Read header
 					PacketMetadata packetMetadata = ProjectPack.unpackHeader(header_buffer);
-					// System.out.println("Header read...");
-					// System.out.println("State: " + packetMetadata.state);
-					// System.out.println("Timestamp: " + packetMetadata.timestamp);
-					// System.out.println("Payload length: " + packetMetadata.payload_length);
-					// System.out.println("Packet length: " + (ProjectPack.HEADER_SIZE +
-					// packetMetadata.payload_length));
 
 					// Read payload
 					if (packetMetadata.payload_length > 0) {
@@ -72,20 +62,22 @@ public class ClientReadThread extends Thread {
 						System.arraycopy(header_buffer, 0, buffer, 0, ProjectPack.HEADER_SIZE);
 						while ((n = is.read(buffer, n + ProjectPack.HEADER_SIZE, size)) > 0) {
 							size -= n;
-							// System.out.println("n: " + n + ", Size: " + size);
 						}
 						if (size != 0)
 							break;
-						// System.out.println("Payload read...");
 
-						byte[] frame = ProjectPack.unpackPayloadAndVerifyChecksum(buffer);
-						frameMonitor.frameArrived(frame, packetMetadata.timestamp, cameraID);
+						
+						try {
+							byte[] frame = ProjectPack.unpackPayloadAndVerifyChecksum(buffer);
+							frameMonitor.frameArrived(frame, packetMetadata.timestamp, cameraID);
+						} catch (BadChecksumException e) {
+							e.printStackTrace();
+							System.out.println("Frame had corrupt payload data");
+						}
 					} else {
 						System.out.println("-----Client received control message-----");
 					}
-					// if(packetMetadata.state == Byte.MAX_VALUE && frameMonitor.getState() !=
-					// Byte.MAX_VALUE)
-					// frameMonitor.setState(packetMetadata.state);
+
 					byte state = frameMonitor.getVideoState();
 					// This means we are in "auto" state
 					if ((state == ProjectPack.STATE_IDLE) || (state == ProjectPack.STATE_MOVIE)) {

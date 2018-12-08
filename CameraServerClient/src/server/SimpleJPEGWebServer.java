@@ -13,11 +13,10 @@ import java.io.IOException;
 import java.io.PrintStream;
 import java.net.ServerSocket;
 import java.net.Socket;
-import java.nio.ByteBuffer;
 import java.util.Scanner;
 
-//import se.lth.cs.edaf55.proxycamera.AxisM3006V;
-import se.lth.cs.edaf55.fakecamera.AxisM3006V;
+import se.lth.cs.edaf55.proxycamera.AxisM3006V;
+//import se.lth.cs.edaf55.fakecamera.AxisM3006V;
 
 /**
  * Itsy bitsy teeny weeny web server. Always returns an image, regardless of the
@@ -85,7 +84,6 @@ public class SimpleJPEGWebServer extends Thread{
 					header = scan.nextLine();
 				}
 				
-				scan.close();
 
 				System.out.println("HTTP request '" + request + "' received");
 
@@ -111,14 +109,9 @@ public class SimpleJPEGWebServer extends Thread{
 					// Retrieve a timestamp as a sequence of bytes.
 					byte[] timeBuffer = new byte[AxisM3006V.TIME_ARRAY_SIZE];
 					camera.getTime(timeBuffer, 0);
-					
-					// This format is convenient for sending over the network,
-					// but to use it, we need to convert it to a long.
-					long time = ByteBuffer.wrap(timeBuffer).getLong();
-					System.out.println("Image captured at t=" + time);
 
 					out.write(imageBuffer, 0, len);
-
+					
 					camera.close();
 				} else {
 					// Got some other request. Respond with an error message.
@@ -130,6 +123,7 @@ public class SimpleJPEGWebServer extends Thread{
 					System.out.println("Unsupported HTTP request!");
 				}
 
+				scan.close();
 				out.flush(); // Flush any remaining content
 				clientSocket.close(); // Disconnect from the client
 			} catch (IOException e) {

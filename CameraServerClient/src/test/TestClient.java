@@ -14,7 +14,6 @@ import util.ProjectPack;
 
 /** A minimal GUI for viewing camera images. */
 public class TestClient extends Application {
-	private SharedConnectionData sharedConnectionData;
 	private TestClientSharedData sharedFrameData;
 	private MovementLabel movementLabel[] = new MovementLabel[2];
 
@@ -25,6 +24,7 @@ public class TestClient extends Application {
 		// INITIALIZE CAMERA SERVER CONNECTION
 		sharedFrameData = new TestClientSharedData();
 		
+		@SuppressWarnings("unused")
 		TestClientCameraInteractor cameraInteractor = new TestClientCameraInteractor(sharedFrameData, movementLabel[0], "127.0.0.1", 9090);
 
 		// BUILD GUI

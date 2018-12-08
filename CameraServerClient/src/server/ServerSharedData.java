@@ -6,23 +6,25 @@ import java.net.Socket;
 import util.ProjectPack;
 
 public class ServerSharedData {
-	public static final String HOST = "argus-7.student.lth.se";
-	public static final int PORT = 9999;
+	// Constants for video streams
+	public static final int MOVIE_FRAMERATE = 25;
+	public static final int IDLE_TIMEOUT = 5000;
+	public static final int MOVIE_TIMEOUT = 1000/MOVIE_FRAMERATE;
 	
+	// Camera address
 	private String cameraHost;
 	private int cameraPort;
 	
+	// Connection state
 	private ServerSocket serverSocket;
 	private Socket socket;
 	private boolean isActive;
 	private boolean shutdown;
 	private byte state;
 	
+	// Frames sending counter
 	private int loopCounter = 0;
 	
-	public static final int MOVIE_FRAMERATE = 25;
-	public static final int IDLE_TIMEOUT = 5000;
-	public static final int MOVIE_TIMEOUT = 1000/MOVIE_FRAMERATE;	
 
 	public ServerSharedData(String cameraHost, int cameraPort) {
 		this.cameraHost = cameraHost;
@@ -35,13 +37,6 @@ public class ServerSharedData {
 		state = Byte.MIN_VALUE;
 	}
 
-	public synchronized String getHost() {
-		return cameraHost;
-	}
-	
-	public synchronized int getPort() {
-		return cameraPort;
-	}
 	//
 	//	Methods for keeping track of TCP connection
 	//
@@ -122,5 +117,17 @@ public class ServerSharedData {
 	
 	public synchronized int getLoopCounter() {
 		return loopCounter;
+	}
+
+	//
+	// Methods for getting camera address
+	//
+	
+	public synchronized String getHost() {
+		return cameraHost;
+	}
+	
+	public synchronized int getPort() {
+		return cameraPort;
 	}
 }

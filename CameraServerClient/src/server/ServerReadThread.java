@@ -28,7 +28,7 @@ public class ServerReadThread extends Thread {
 				if(!monitor.isShutdown())
 					is = monitor.getSocket().getInputStream();
 
-				// Receive data packages of different sizes
+				// Receive data packages of different sizes, only concerned with head
 				while (true && !monitor.isShutdown()) {
 					// Read header
 					int size = ProjectPack.HEADER_SIZE;
@@ -37,7 +37,6 @@ public class ServerReadThread extends Thread {
 						size -= n;
 					}
 					if (size != 0) {
-						System.out.println(size + " not zero, breaking");
 						monitor.setActive(false);
 						break;
 					}

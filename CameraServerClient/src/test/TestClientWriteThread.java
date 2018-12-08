@@ -1,11 +1,8 @@
 package test;
 
 import java.io.IOException;
-import java.io.InputStream;
 import java.io.OutputStream;
-import java.net.ServerSocket;
 import java.net.Socket;
-import java.net.UnknownHostException;
 
 import util.ByteUtils;
 import util.ProjectPack;
@@ -16,8 +13,6 @@ public class TestClientWriteThread extends Thread {
 	private TestClientSharedData frameMonitor;
 	private byte[] buffer;
 	
-	private byte oldState = Byte.MIN_VALUE;
-
 	public TestClientWriteThread(SharedConnectionData conMon, TestClientSharedData frameMon) {
 		connectionMonitor = conMon;
 		frameMonitor = frameMon;

@@ -23,6 +23,7 @@ public class ClientImageLoaderThread extends Thread {
 	}
 
 	@Override
+	// handles showing images and sync
 	public void run() {
 		while (!monitor.isShutdown()) {
 			try {
@@ -32,14 +33,18 @@ public class ClientImageLoaderThread extends Thread {
 				frames[0] = monitor.peekFrame(0);
 				frames[1] = monitor.peekFrame(1);
 
+				// sync handling
 				int waiting = -1;
 				byte sync_state = monitor.getSyncState();
+				// if sync should happen
 				if (sync_state == ClientSharedData.STATE_AUTO_SYNC || sync_state == ClientSharedData.STATE_FORCED_SYNC) {
 					long diff = -1;
 					long abs_diff = -1;
+					// if both queues has frames TO sync
 					if (frames[0] != null && frames[1] != null) {
 						diff = frames[0].timestamp - frames[1].timestamp;
 						abs_diff = Math.abs(diff);
+						// if sync state is auto and delay is less than 200ms
 						if (abs_diff <= 200 && sync_state != ClientSharedData.STATE_FORCED_SYNC) {
 							Platform.runLater(() -> syncLabel.setSync());
 							if (abs_diff > 60) {
@@ -51,6 +56,7 @@ public class ClientImageLoaderThread extends Thread {
 									waiting = 0;
 								}
 							}
+						// if sync state is forced sync sync no matter what
 						} else if (sync_state == ClientSharedData.STATE_FORCED_SYNC) {
 							if (diff < 0) {
 								// 1 is further ahead than 0
@@ -59,20 +65,25 @@ public class ClientImageLoaderThread extends Thread {
 								// 0 is further ahead than
 								waiting = 0;
 							}
+						// if auto sync but delay is outside 200ms
 						} else {
 							waiting = -1;
 							Platform.runLater(() -> syncLabel.setAsync());
 						}
 					}
+				// if sync state is forced async
 				} else {
 					Platform.runLater(() -> syncLabel.setAsync());
 				}
 
+				// show frames
 				for (int i = 0; i < Client.CAMERA_AMOUNT; i++) {
 					if (frames[i] != null) {
 						if (waiting == i) {
+							// if ahead, wait
 							continue;
 						}
+						// Remove frame from queue and show it
 						frames[i] = monitor.pollFrame(i);
 						ImageView iView = view[i];
 						Image frame = frames[i].image;
@@ -83,7 +94,10 @@ public class ClientImageLoaderThread extends Thread {
 						Platform.runLater(() -> delayLabel.setText((delay) + " ms"));
 					}
 				}
+				
+				// wait some before trying to show new frames 
 				long timeout = nextDeadline - System.currentTimeMillis();
+				// if the sleep time is short, skip so that the system can catch up
 				if (timeout > 20)
 					Thread.sleep(timeout);
 

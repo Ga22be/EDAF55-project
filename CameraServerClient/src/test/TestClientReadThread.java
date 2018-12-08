@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.io.InputStream;
 
 import javafx.application.Platform;
+import util.BadChecksumException;
 import util.MovementLabel;
 import util.PacketMetadata;
 import util.ProjectPack;
@@ -69,9 +70,12 @@ public class TestClientReadThread extends Thread {
 					if (size != 0)
 						break;
 //					System.out.println("Payload read...");
-
+					try {
 					byte[] frame = ProjectPack.unpackPayloadAndVerifyChecksum(buffer);
 					frameMonitor.frameArrived(frame, packetMetadata.timestamp);
+					} catch (BadChecksumException e) {
+						e.printStackTrace();
+					}
 //					if(packetMetadata.state == Byte.MAX_VALUE && frameMonitor.getState() != Byte.MAX_VALUE)
 //						frameMonitor.setState(packetMetadata.state);
 					byte state = frameMonitor.getState();

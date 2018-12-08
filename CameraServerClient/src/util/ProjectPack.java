@@ -28,10 +28,8 @@ public class ProjectPack {
 		int payload_size = image_len;
 		int total_size = HEADER_SIZE + payload_size;
 
-//		byte[] packet = new byte[total_size];
 		
 		// Manufacture bytes of header		
-//		byte[] timestamp_bytes = ByteUtils.longToBytes(timestamp);
 		byte[] payload_length_bytes = ByteUtils.intToBytes(payload_size);
 
 		// Set header to buffer
@@ -44,7 +42,6 @@ public class ProjectPack {
 		int checksum = 0;
 		for (int i = 0; i < payload_size; i++)
 			checksum += packet[i + HEADER_SIZE];
-//		buffer[2] = (byte) (checksum & 0xff);
 		byte[] crc_bytes = ByteUtils.intToBytes(checksum);
 		System.arraycopy(crc_bytes, 0, packet, CRC_OFFSET, CRC_SIZE);
 		
@@ -63,7 +60,7 @@ public class ProjectPack {
 
 	// ... and then the payload
 	// Return the payload data
-	public static byte[] unpackPayloadAndVerifyChecksum(byte[] packet) {
+	public static byte[] unpackPayloadAndVerifyChecksum(byte[] packet) throws BadChecksumException {
 		// Verify integrity of received data
 		int payload_size = unpackHeader(packet).payload_length;
 		int checksum = 0;
@@ -72,7 +69,7 @@ public class ProjectPack {
 
 		int crc = ByteUtils.bytesToInt(packet, CRC_OFFSET);
 		if (crc != checksum)
-			throw new Error("Payload checksum not verified");
+			throw new BadChecksumException("The checksum does not match");
 
 		byte[] payload = new byte[payload_size];
 		System.arraycopy(packet, PAYLOAD_OFFSET, payload, 0, payload_size);

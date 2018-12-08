@@ -22,7 +22,7 @@ public class ClientWriteThread extends Thread {
 		buffer = new byte[ProjectPack.HEADER_SIZE];
 	}
 
-	// Send packages of random size to an active connection.
+	// Send control-packages to camera when needed, containing video state changes
 	public void run() {
 		while (!connectionMonitor.isShutdown()) {
 			try {
@@ -59,10 +59,7 @@ public class ClientWriteThread extends Thread {
 				// Interrupt means shutdown
 				connectionMonitor.shutdown();
 				break;
-			} // catch (NullPointerException e) {
-//				connectionMonitor.shutdown();
-//				System.out.println("Null pointer exception, assuming shutdown");
-//			}
+			}
 		}
 
 		System.out.println("Exiting ClientWriteThread");

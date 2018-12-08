@@ -2,11 +2,7 @@ package test;
 
 import java.net.ServerSocket;
 import java.net.Socket;
-import java.util.concurrent.ConcurrentLinkedQueue;
 
-import com.sun.swing.internal.plaf.synth.resources.synth;
-
-import util.MovieFrame;
 
 public class SharedConnectionData {
 	// Connection state

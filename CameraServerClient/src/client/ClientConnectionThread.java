@@ -19,7 +19,7 @@ public class ClientConnectionThread extends Thread {
 		reconnect = false;
 	}
 
-	// Connect and reconnect if connection is dropped.
+	// Connect, and reconnect if connection is dropped.
 	public void run() {
 		while (!monitor.isShutdown()) {
 			try {

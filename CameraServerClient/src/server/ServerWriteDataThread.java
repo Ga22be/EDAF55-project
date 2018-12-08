@@ -11,9 +11,10 @@ import util.ByteUtils;
 import util.ProjectPack;
 
 public class ServerWriteDataThread extends Thread {
-
+	// System monitor
 	private ServerSharedData monitor;
 	
+	// camera information
 	private String CAMERA_HOST;
 	private int CAMERA_PORT;
 	private AxisM3006V camera;
@@ -50,12 +51,10 @@ public class ServerWriteDataThread extends Thread {
 					System.exit(1);
 				}
 				
-				// Send data packages of different sizes
+				// Send data packages of different sizes and detect motion
 				while (true && !monitor.isShutdown()) {
 					long nextDeadline = System.currentTimeMillis() + ServerSharedData.MOVIE_TIMEOUT;
 					byte state = monitor.getState();
-					
-//					System.out.println("Sending...");
 					
 					// Retrieve image data from the camera
 					byte[] packetBuffer = new byte[AxisM3006V.IMAGE_BUFFER_SIZE];

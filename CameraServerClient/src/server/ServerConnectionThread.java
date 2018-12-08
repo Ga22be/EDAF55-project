@@ -16,7 +16,6 @@ public class ServerConnectionThread extends Thread {
 	}
 
 	// Connect and reconnect if connection is dropped.
-	// Send packages of random size.
 	public void run() {
 		try {
 			ServerSocket serverSocket = new ServerSocket(port);
