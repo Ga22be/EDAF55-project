@@ -4,9 +4,7 @@ import javafx.application.Platform;
 import javafx.scene.control.Label;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
-import server.ServerSharedData;
 import util.MovieFrame;
-import util.ProjectPack;
 import util.SyncLabel;
 
 public class ClientImageLoaderThread extends Thread {
@@ -29,10 +27,10 @@ public class ClientImageLoaderThread extends Thread {
 		while (!monitor.isShutdown()) {
 			try {
 				long nextDeadline = System.currentTimeMillis() + 35;
-				// System.out.println("Trying to fetch frame");
 
-				frames[0] = monitor.getFrame(0);
-				frames[1] = monitor.getFrame(1);
+				// check if frames are available
+				frames[0] = monitor.peekFrame(0);
+				frames[1] = monitor.peekFrame(1);
 
 				int waiting = -1;
 				byte sync_state = monitor.getSyncState();
@@ -43,7 +41,6 @@ public class ClientImageLoaderThread extends Thread {
 						diff = frames[0].timestamp - frames[1].timestamp;
 						abs_diff = Math.abs(diff);
 						if (abs_diff <= 200 && sync_state != ClientSharedData.STATE_FORCED_SYNC) {
-//							System.out.println("abs_diff: " + abs_diff);
 							Platform.runLater(() -> syncLabel.setSync());
 							if (abs_diff > 60) {
 								if (diff < 0) {
@@ -76,6 +73,7 @@ public class ClientImageLoaderThread extends Thread {
 						if (waiting == i) {
 							continue;
 						}
+						frames[i] = monitor.pollFrame(i);
 						ImageView iView = view[i];
 						Image frame = frames[i].image;
 						Label delayLabel = label[i];
@@ -85,26 +83,7 @@ public class ClientImageLoaderThread extends Thread {
 						Platform.runLater(() -> delayLabel.setText((delay) + " ms"));
 					}
 				}
-//				System.out.println(
-//						"Getting frames and checking sync took: " + (System.currentTimeMillis() - (nextDeadline - 35)));
-
-				// if (frames[0] != null) {
-				// Platform.runLater(() -> view[0].setImage(frames[0].image));
-				// long delay = frames[0].timestamp-lastTimestamp[0];
-				// lastTimestamp[0] = frames[0].timestamp;
-				// Platform.runLater(() -> label[0].setText((delay) + " ms"));
-				// }
-				// if (frames[1] != null) {
-				// Platform.runLater(() -> view[1].setImage(frames[1].image));
-				// long delay = frames[1].timestamp-lastTimestamp[1];
-				// lastTimestamp[1] = frames[1].timestamp;
-				// Platform.runLater(() -> label[1].setText((delay) + " ms"));
-				// }
-
-				// System.out.println("Time to execute image loader: " +
-				// (System.currentTimeMillis()-timer))
 				long timeout = nextDeadline - System.currentTimeMillis();
-//				System.out.println("ImageLoader: " + timeout);
 				if (timeout > 20)
 					Thread.sleep(timeout);
 

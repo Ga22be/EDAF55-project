@@ -13,12 +13,12 @@ public class ClientReadThread extends Thread {
 	private MovementLabel movementLabel;
 	private int cameraID;
 
-	private SharedConnectionData connectionMonitor;
+	private ClientSharedConnectionData connectionMonitor;
 	private ClientSharedData frameMonitor;
 	private byte[] header_buffer;
 	private byte[] buffer;
 
-	public ClientReadThread(SharedConnectionData conMon, ClientSharedData frameMon, MovementLabel mLabel,
+	public ClientReadThread(ClientSharedConnectionData conMon, ClientSharedData frameMon, MovementLabel mLabel,
 			int cameraID) {
 		this.cameraID = cameraID;
 

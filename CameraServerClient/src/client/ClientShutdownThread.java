@@ -5,9 +5,9 @@ import java.net.Socket;
 
 public class ClientShutdownThread extends Thread {
 
-	private SharedConnectionData monitor;
+	private ClientSharedConnectionData monitor;
 
-	public ClientShutdownThread(SharedConnectionData mon) {
+	public ClientShutdownThread(ClientSharedConnectionData mon) {
 		monitor = mon;
 	}
 

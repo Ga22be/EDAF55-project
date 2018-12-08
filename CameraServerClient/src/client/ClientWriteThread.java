@@ -1,11 +1,8 @@
 package client;
 
 import java.io.IOException;
-import java.io.InputStream;
 import java.io.OutputStream;
-import java.net.ServerSocket;
 import java.net.Socket;
-import java.net.UnknownHostException;
 
 import util.ByteUtils;
 import util.ProjectPack;
@@ -13,13 +10,11 @@ import util.ProjectPack;
 public class ClientWriteThread extends Thread {
 	private int cameraID;
 
-	private SharedConnectionData connectionMonitor;
+	private ClientSharedConnectionData connectionMonitor;
 	private ClientSharedData frameMonitor;
 	private byte[] buffer;
 	
-	private byte oldState = Byte.MIN_VALUE;
-
-	public ClientWriteThread(SharedConnectionData conMon, ClientSharedData frameMon, int cameraID) {
+	public ClientWriteThread(ClientSharedConnectionData conMon, ClientSharedData frameMon, int cameraID) {
 		this.cameraID = cameraID;
 		
 		connectionMonitor = conMon;
@@ -52,9 +47,6 @@ public class ClientWriteThread extends Thread {
 
 					// Flush data
 					os.flush();
-
-					// "Fake" work done before sending next package
-//					Thread.sleep(2000);
 				}
 			} catch (IOException e) {
 				// Something happened with the connection
@@ -67,10 +59,10 @@ public class ClientWriteThread extends Thread {
 				// Interrupt means shutdown
 				connectionMonitor.shutdown();
 				break;
-			} catch (NullPointerException e) {
-				connectionMonitor.shutdown();
-				System.out.println("Null pointer exception, assuming shutdown");
-			}
+			} // catch (NullPointerException e) {
+//				connectionMonitor.shutdown();
+//				System.out.println("Null pointer exception, assuming shutdown");
+//			}
 		}
 
 		System.out.println("Exiting ClientWriteThread");

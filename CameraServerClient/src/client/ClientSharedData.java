@@ -49,14 +49,13 @@ public class ClientSharedData {
 		frameQueues[cameraID].offer(new MovieFrame(frame, timestamp));
 		notifyAll();
 	}
+	
+	public synchronized MovieFrame peekFrame(int cameraID) {
+		return frameQueues[cameraID].peek();
+	}
 
-	public synchronized MovieFrame getFrame(int cameraID) throws InterruptedException {
-//		while (frameQueues[cameraID].isEmpty() && !shutdown)
-//			wait();
-////			wait(10);
-//		System.out.println(frameQueues[cameraID].size());
+	public synchronized MovieFrame pollFrame(int cameraID) {
 		return frameQueues[cameraID].poll();
-
 	}
 
 	//

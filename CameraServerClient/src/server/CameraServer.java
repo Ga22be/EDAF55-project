@@ -2,18 +2,18 @@ package server;
 
 import java.util.Scanner;
 
-import se.lth.cs.edaf55.proxycamera.AxisM3006V;
-//import se.lth.cs.edaf55.fakecamera.AxisM3006V;
+//import se.lth.cs.edaf55.proxycamera.AxisM3006V;
+import se.lth.cs.edaf55.fakecamera.AxisM3006V;
 
 public class CameraServer {
 
 	public static void main(String[] args) {
 		
 		// Connection monitor
-		ServerSharedData sharedData = new ServerSharedData("argus-8.student.lth.se", 9999);
+		ServerSharedData sharedData = new ServerSharedData("argus-6.student.lth.se", 9999);
 		
 		// Connection managers
-		ServerConnectionThread connectionThread = new ServerConnectionThread(sharedData, 9091);
+		ServerConnectionThread connectionThread = new ServerConnectionThread(sharedData, 9090);
 		ServerShutdownThread shutdownThread = new ServerShutdownThread(sharedData);
 		
 		// Data reader
@@ -31,8 +31,8 @@ public class CameraServer {
 		camera.init();
 		camera.setProxy(sharedData.getHost(), sharedData.getPort());
 		
-//		SimpleJPEGWebServer webServer = new SimpleJPEGWebServer(camera);
-//		webServer.start();
+		SimpleJPEGWebServer webServer = new SimpleJPEGWebServer(sharedData, camera, 8080);
+		webServer.start();
 		
 		// handle graceful shutdown of camera server
 		Scanner reader = new Scanner(System.in);
@@ -44,6 +44,15 @@ public class CameraServer {
 				break;
 			}
 		}
+		reader.close();
+		// Give sockets time to shut down
+		try {
+			Thread.sleep(200);
+		} catch (InterruptedException e) {
+			e.printStackTrace();
+		}
+		
+		System.exit(0);
 	}
 
 }

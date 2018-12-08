@@ -10,7 +10,7 @@ public class ClientCameraInteractor {
 	private ClientReadThread readThread;
 	private ClientWriteThread writeThread;
 	
-	public ClientCameraInteractor(ClientSharedData frameMonitor, SharedConnectionData connectionMonitor, MovementLabel movementLabel, String uri, int port, int cameraID) {
+	public ClientCameraInteractor(ClientSharedData frameMonitor, ClientSharedConnectionData connectionMonitor, MovementLabel movementLabel, String uri, int port, int cameraID) {
 		// Connection managers
 		connectionThread = new ClientConnectionThread(connectionMonitor, uri, port);
 		shutdownThread = new ClientShutdownThread(connectionMonitor);

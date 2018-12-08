@@ -25,26 +25,22 @@ import se.lth.cs.edaf55.fakecamera.AxisM3006V;
  */
 public class SimpleJPEGWebServer extends Thread{
 
-	/**
-	 * An Axis camera that runs proxyserver. This has to match a proxyserver you
-	 * have started on the given camera host.
-	 */
-	private String CAMERA_HOST = ServerSharedData.HOST;
-	private int CAMERA_PORT = ServerSharedData.PORT;
-
 	/** Port number for web server. The client will connect on this port. */
-	private static final int WEB_SERVER_PORT = 8080;
+	private int WEB_SERVER_PORT;
 	
+	private ServerSharedData sharedData;
 	private AxisM3006V camera;
 	
 	
-	public SimpleJPEGWebServer(AxisM3006V camera) {
+	public SimpleJPEGWebServer(ServerSharedData sharedData, AxisM3006V camera, int WEB_SERVER_PORT) {
+		this.sharedData = sharedData;
 		this.camera = camera;
+		this.WEB_SERVER_PORT = WEB_SERVER_PORT;
 	}
 	
 	@Override
 	public void run() {
-		while (true) {
+		while (!sharedData.isShutdown()) {
 			try {
 				handleRequests(camera, WEB_SERVER_PORT);
 			} catch (IOException e) {
@@ -68,7 +64,7 @@ public class SimpleJPEGWebServer extends Thread{
 		ServerSocket serverSocket = new ServerSocket(port);
 		System.out.println("HTTP server listening at port " + port + ", keenly awaiting client requests.");
 
-		while (true) {
+		while (!sharedData.isShutdown()) {
 			try {
 				// The 'accept' method waits for a client to connect, then
 				// returns a socket connected to that client.
@@ -88,6 +84,8 @@ public class SimpleJPEGWebServer extends Thread{
 				while (!header.equals("")) {
 					header = scan.nextLine();
 				}
+				
+				scan.close();
 
 				System.out.println("HTTP request '" + request + "' received");
 
@@ -138,5 +136,8 @@ public class SimpleJPEGWebServer extends Thread{
 				e.printStackTrace();
 			}
 		}
+		
+		serverSocket.close();
+		System.out.println("Exiting web server.");
 	}
 }

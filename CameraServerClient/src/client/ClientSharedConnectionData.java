@@ -2,13 +2,8 @@ package client;
 
 import java.net.ServerSocket;
 import java.net.Socket;
-import java.util.concurrent.ConcurrentLinkedQueue;
 
-import com.sun.swing.internal.plaf.synth.resources.synth;
-
-import util.MovieFrame;
-
-public class SharedConnectionData {
+public class ClientSharedConnectionData {
 	// Connection state
 	private ServerSocket serverSocket;
 	private Socket socket;
@@ -16,7 +11,7 @@ public class SharedConnectionData {
 	private boolean shutdown;
 	
 
-	public SharedConnectionData() {
+	public ClientSharedConnectionData() {
 		serverSocket = null;
 		socket = null;
 		isActive = false;

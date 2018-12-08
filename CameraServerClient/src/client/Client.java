@@ -1,8 +1,6 @@
 package client;
 
 
-import java.io.File;
-
 import javafx.application.Application;
 import javafx.geometry.Pos;
 import javafx.scene.Scene;
@@ -23,7 +21,7 @@ public class Client extends Application {
 	public static final int CAMERA_AMOUNT = 2;
 	
 	private ClientSharedData sharedFrameData;
-	private SharedConnectionData[] connectionMonitors = new SharedConnectionData[CAMERA_AMOUNT];
+	private ClientSharedConnectionData[] connectionMonitors = new ClientSharedConnectionData[CAMERA_AMOUNT];
 	private ClientCameraInteractor[] cameraInteractors = new ClientCameraInteractor[CAMERA_AMOUNT];
 	
 	private MovementLabel[] movementLabels = null;
@@ -40,13 +38,9 @@ public class Client extends Application {
 		
 		// Image views for streams
 		ImageView imageViews[] = {new ImageView(), new ImageView()};
-//		File file0 = new File("D:\\git\\edaf55-project\\CameraServerClient\\src\\client\\cat0.jpg");
-//		File file1 = new File("D:\\git\\edaf55-project\\CameraServerClient\\src\\client\\cat1.jpg");
-//		Image image0 = new Image(file0.toURI().toString());
-//		Image image1 = new Image(file1.toURI().toString());
-//		imageViews[0].setImage(image0);
-//		imageViews[1].setImage(image1);
+		// Flashing labels for signaling of movement detection
 		movementLabels = new MovementLabel[] {new MovementLabel("Movement"), new MovementLabel("Movement")};
+		// Labels for printing inter-frame delay
 		Label delayLabels[] = {new Label("- ms"), new Label("- ms")};
 		VBox streamBoxes[] = {new VBox(), new VBox()};
 		for (int i = 0; i < imageViews.length; i++) {
@@ -60,11 +54,15 @@ public class Client extends Application {
 		//
 		sharedFrameData = new ClientSharedData();	
 		
+		for (int i = 0; i < Client.CAMERA_AMOUNT; i++) {
+			connectionMonitors[i] = new ClientSharedConnectionData();
+			cameraInteractors[i] = new ClientCameraInteractor(sharedFrameData, connectionMonitors[i], movementLabels[i], "127.0.0.1", 9090, i);		
+		}
 		
-		connectionMonitors[0] = new SharedConnectionData();
-		cameraInteractors[0] = new ClientCameraInteractor(sharedFrameData, connectionMonitors[0], movementLabels[0], "127.0.0.1", 9090, 0);
-		connectionMonitors[1] = new SharedConnectionData();
-		cameraInteractors[1] = new ClientCameraInteractor(sharedFrameData, connectionMonitors[1], movementLabels[1], "127.0.0.1", 9091, 1);
+//		connectionMonitors[0] = new SharedConnectionData();
+//		cameraInteractors[0] = new ClientCameraInteractor(sharedFrameData, connectionMonitors[0], movementLabels[0], "127.0.0.1", 9090, 0);
+//		connectionMonitors[1] = new SharedConnectionData();
+//		cameraInteractors[1] = new ClientCameraInteractor(sharedFrameData, connectionMonitors[1], movementLabels[1], "127.0.0.1", 9091, 1);
 		
 		sharedFrameData.setVideoState(ProjectPack.STATE_IDLE);
 		
@@ -78,7 +76,7 @@ public class Client extends Application {
 		
 		// Buttons for interface
 		
-		// Video state
+		// Video state handling
 		Button autoStateButton = new Button("Auto");
 		Button resetIdleButton = new Button("Idle");
 		Button forceIdleButton = new Button("Force Idle");
@@ -146,7 +144,7 @@ public class Client extends Application {
 		primaryStage.setScene(scene);
 		primaryStage.show();
 		
-		// Create and start thread which will load all images to interface
+		// Create and start thread which will load all images to interface and handle sync
 		ClientImageLoaderThread loader = new ClientImageLoaderThread(sharedFrameData, imageViews, delayLabels, syncStatus);
 		loader.start();
 	}
@@ -155,7 +153,7 @@ public class Client extends Application {
 	@Override
 	public void stop() throws Exception {
 		super.stop();
-		for(SharedConnectionData monitor : connectionMonitors)
+		for(ClientSharedConnectionData monitor : connectionMonitors)
 			monitor.shutdown();
 		sharedFrameData.shutdown();
 	}
