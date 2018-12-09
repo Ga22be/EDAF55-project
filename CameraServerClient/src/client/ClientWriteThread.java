@@ -10,11 +10,11 @@ import util.ProjectPack;
 public class ClientWriteThread extends Thread {
 	private int cameraID;
 
-	private ClientSharedConnectionData connectionMonitor;
+	private ClientConnectionMonitor connectionMonitor;
 	private ClientSharedData frameMonitor;
 	private byte[] buffer;
 	
-	public ClientWriteThread(ClientSharedConnectionData conMon, ClientSharedData frameMon, int cameraID) {
+	public ClientWriteThread(ClientConnectionMonitor conMon, ClientSharedData frameMon, int cameraID) {
 		this.cameraID = cameraID;
 		
 		connectionMonitor = conMon;

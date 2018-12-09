@@ -7,12 +7,12 @@ import java.net.UnknownHostException;
 // Establishing connection to server and reconnect if connection is shut down
 public class ClientConnectionThread extends Thread {
 
-	private ClientSharedConnectionData monitor;
+	private ClientConnectionMonitor monitor;
 	private String host;
 	private int port;
 	private boolean reconnect;
 
-	public ClientConnectionThread(ClientSharedConnectionData mon, String host, int port) {
+	public ClientConnectionThread(ClientConnectionMonitor mon, String host, int port) {
 		monitor = mon;
 		this.host = host;
 		this.port = port;

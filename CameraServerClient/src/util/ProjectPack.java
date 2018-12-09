@@ -24,12 +24,13 @@ public class ProjectPack {
 	// Pack data into byte array buffer
 	// Return length of packet
 	public static int pack(byte[] packet, int image_len, byte[] timestamp, byte state) {
-		// Randomize size of package
+		// Size of package
 		int payload_size = image_len;
 		int total_size = HEADER_SIZE + payload_size;
 
 		
-		// Manufacture bytes of header		
+		// Manufacture header
+		
 		byte[] payload_length_bytes = ByteUtils.intToBytes(payload_size);
 
 		// Set header to buffer

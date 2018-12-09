@@ -12,7 +12,7 @@ public class CameraServer {
 		// ==========================================
 		// =	Set which camera to launch, 0 or 1	=
 		// ==========================================
-		int toLaunch = 0; // 0 or 1
+		int toLaunch = 1; // 0 or 1
 		
 		// General config
 		int cameraID = 6 + (toLaunch*2);

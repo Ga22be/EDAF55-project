@@ -3,7 +3,7 @@ package client;
 import java.net.ServerSocket;
 import java.net.Socket;
 
-public class ClientSharedConnectionData {
+public class ClientConnectionMonitor {
 	// Connection state
 	private ServerSocket serverSocket;
 	private Socket socket;
@@ -11,7 +11,7 @@ public class ClientSharedConnectionData {
 	private boolean shutdown;
 	
 
-	public ClientSharedConnectionData() {
+	public ClientConnectionMonitor() {
 		serverSocket = null;
 		socket = null;
 		isActive = false;

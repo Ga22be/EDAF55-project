@@ -20,7 +20,7 @@ public class Client extends Application {
 	public static final int CAMERA_AMOUNT = 2;
 
 	private ClientSharedData sharedFrameData;
-	private ClientSharedConnectionData[] connectionMonitors = new ClientSharedConnectionData[CAMERA_AMOUNT];
+	private ClientConnectionMonitor[] connectionMonitors = new ClientConnectionMonitor[CAMERA_AMOUNT];
 	private ClientCameraInteractor[] cameraInteractors = new ClientCameraInteractor[CAMERA_AMOUNT];
 
 	private MovementLabel[] movementLabels = null;
@@ -53,7 +53,7 @@ public class Client extends Application {
 		sharedFrameData = new ClientSharedData();
 
 		for (int i = 0; i < Client.CAMERA_AMOUNT; i++) {
-			connectionMonitors[i] = new ClientSharedConnectionData();
+			connectionMonitors[i] = new ClientConnectionMonitor();
 			cameraInteractors[i] = new ClientCameraInteractor(sharedFrameData, connectionMonitors[i], movementLabels[i],
 					"127.0.0.1", 9090+i, i);
 		}
@@ -153,7 +153,7 @@ public class Client extends Application {
 	@Override
 	public void stop() throws Exception {
 		super.stop();
-		for (ClientSharedConnectionData monitor : connectionMonitors)
+		for (ClientConnectionMonitor monitor : connectionMonitors)
 			monitor.shutdown();
 		sharedFrameData.shutdown();
 	}

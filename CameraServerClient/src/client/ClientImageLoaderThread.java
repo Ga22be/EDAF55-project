@@ -65,6 +65,7 @@ public class ClientImageLoaderThread extends Thread {
 								// 0 is further ahead than
 								waiting = 0;
 							}
+							Platform.runLater(() -> syncLabel.setForcedSync());
 						// if auto sync but delay is outside 200ms
 						} else {
 							waiting = -1;

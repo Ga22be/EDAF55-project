@@ -8,7 +8,8 @@ import javafx.scene.text.FontWeight;
 public class SyncLabel extends Label {
 	private final String sync = "Sync";
 	private final String async = "Async";
-	
+	private final String forced_sync = "Forced Sync";
+			
 	// Label for sync text with predefined texts
 	public SyncLabel(String text) {
 		super(text);
@@ -22,6 +23,10 @@ public class SyncLabel extends Label {
 	
 	public void setAsync() {
 		setText(async);
+	}
+	
+	public void setForcedSync() {
+		setText(forced_sync);
 	}
 
 }
