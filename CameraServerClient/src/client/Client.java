@@ -58,11 +58,6 @@ public class Client extends Application {
 					"127.0.0.1", 9090+i, i);
 		}
 
-//		connectionMonitors[0] = new SharedConnectionData();
-//		cameraInteractors[0] = new ClientCameraInteractor(sharedFrameData, connectionMonitors[0], movementLabels[0], "127.0.0.1", 9090, 0);
-//		connectionMonitors[1] = new SharedConnectionData();
-//		cameraInteractors[1] = new ClientCameraInteractor(sharedFrameData, connectionMonitors[1], movementLabels[1], "127.0.0.1", 9091, 1);
-
 		sharedFrameData.setVideoState(ProjectPack.STATE_IDLE);
 
 		//
