@@ -1,10 +1,17 @@
-# course_project
+# EDAF55 Course Project
 
-This is a minimal example of a server and a client. The server serves
-images from a camera. The client loads images when a button is
-clicked.
+## Developers
+Gabriel Sjöberg
 
-These examples use a standard HTTP protocol, so we can use a plain web
-browser in place of the client. You will most likely need to change
-the protocol for your project.
+## What were the major difficulties? 
+
+From the start I decided to do this project on my own. I felt that the requirements
+were within the realm of what I could perfom by myself. During my education at 
+InfoCom I have taken courser such as "Network programming" where I got in touch
+with Sockets and TCP connections, I have also taken the course "Internet Inside"
+where you build a TCP/IP stack from ethernet and up in C++. With these courses
+in the bag this project felt reasonable to do alone.
+
+
+## What would you make different if you started all over again?
 
