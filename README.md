@@ -19,3 +19,5 @@ well as some bugs which I ironed out in the end.
 
 ## What would you make different if you started all over again?
 
+Had I planned the project now I would have made the client more scalable and the
+system in general more flexible.
